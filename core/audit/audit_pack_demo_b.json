@@ -1,0 +1,231 @@
+{
+  "trace_id": "TRACE-PERMINEXUS-35A7F8AA582A",
+  "request_id": "REQ-DEMO-B-001",
+  "generated_at": "2026-08-07T10:47:27.990536+00:00",
+  "verification": {
+    "status": "PASS",
+    "checks": [
+      {
+        "check": "审批路径完整性",
+        "result": "ok",
+        "detail": "审批链路完整: 安全委员会 → 企业 CISO"
+      },
+      {
+        "check": "审批 SLA",
+        "result": "ok",
+        "detail": "SLA 已设定: 72h"
+      },
+      {
+        "check": "高危确认方式",
+        "result": "ok",
+        "detail": "确认方式: 需要 TOTP + JIT"
+      },
+      {
+        "check": "快照一致性",
+        "result": "ok",
+        "detail": "before→after 快照与变更记录一致"
+      },
+      {
+        "check": "授权一致性",
+        "result": "ok",
+        "detail": "执行结果与差集完全一致 (授予 1 项, 回收 0 项)"
+      },
+      {
+        "check": "JIT 临时授权",
+        "result": "ok",
+        "detail": "JIT 已启用，过期时间: 2026-08-13T09:00:00Z"
+      },
+      {
+        "check": "TOTP 双重认证",
+        "result": "ok",
+        "detail": "TOTP 验证通过"
+      }
+    ]
+  },
+  "evidence": {
+    "event": {
+      "data": {
+        "request_id": "REQ-DEMO-B-001",
+        "event_type": "PERMISSION_REQUEST",
+        "target": "刘工 (EMP-004)",
+        "action": "APPROVE_PAYMENT",
+        "resource": "财务付款审批权限",
+        "timestamp": "2026-08-06T09:00:00Z"
+      },
+      "hash": "sha256:3f05e34e4be8b385153db0558e6f760b10afa0313c9124c0e8408c8132a5910a"
+    },
+    "risk": {
+      "data": {
+        "request_id": "REQ-DEMO-B-001",
+        "score": 95,
+        "risk_level": "L4",
+        "risk_label": "关键风险",
+        "decision_type": "multi_approval",
+        "is_blocked": true,
+        "sod_conflicts": [
+          {
+            "rule": "SOD-01",
+            "name": "供应商银行账户修改 vs 付款操作",
+            "severity": "HARD_BLOCK",
+            "description": "刘工(EMP-004)已持有 MODIFY_SUPPLIER_BANK_ACCOUNT，申请 APPROVE_PAYMENT 触发 SOD-01 硬阻断"
+          }
+        ],
+        "reasons": [
+          {
+            "factor": "SoD冲突（硬性禁配）",
+            "score": 50,
+            "reason": "SOD-01: 供应商银行账户修改 vs 付款操作"
+          },
+          {
+            "factor": "权限敏感度",
+            "score": 25,
+            "reason": "APPROVE_PAYMENT 为高危财务权限"
+          },
+          {
+            "factor": "数据密级",
+            "score": 20,
+            "reason": "L4 高敏感 — 涉及资金流出"
+          }
+        ]
+      },
+      "hash": "sha256:2976e80c1303d91b1426f4b47dab2e16967b6244d86056f167ff7077d244c828"
+    },
+    "approval": {
+      "data": {
+        "request_id": "REQ-DEMO-B-001",
+        "approval_type": "MULTI_APPROVAL_BLOCK",
+        "nodes": [
+          {
+            "id": "node-1",
+            "approver": "SEC-COMMITTEE",
+            "approver_name": "安全委员会",
+            "role": "SOC",
+            "required": true,
+            "sla_hours": 72,
+            "confirmation": "TOTP"
+          },
+          {
+            "id": "node-2",
+            "approver": "CISO",
+            "approver_name": "企业 CISO",
+            "role": "CISO",
+            "required": true,
+            "sla_hours": 72,
+            "confirmation": "TOTP + JIT"
+          }
+        ],
+        "edges": [
+          {
+            "from_node": "node-1",
+            "to_node": "node-2"
+          }
+        ],
+        "sla": "72h",
+        "escalation": "如果 72h 任一节点超时，升级至 CEO 最终审批",
+        "confirmation": "需要 TOTP + JIT",
+        "is_blocked": false,
+        "block_reason": "",
+        "summary": "刘工申请 APPROVE_PAYMENT 权限，触发 SOD-01 硬阻断。需安全委员会 + CISO 双重特批，TOTP+JIT 双重确认。"
+      },
+      "hash": "sha256:d2b59fc09ea0441eacea1f4a1c216e3a7c2c705093f7476d17d717b4c495e665"
+    },
+    "execution": {
+      "data": {
+        "request_id": "REQ-DEMO-B-001",
+        "execution_id": "EXEC-DEMO-B-001",
+        "status": "SUCCESS",
+        "changes": [
+          {
+            "permission": "APPROVE_PAYMENT",
+            "action": "GRANT",
+            "subject": "EMP-004",
+            "result": "ok",
+            "detail": "SOD-01 已特批 — 安全委员会 + CISO 审批通过，授予 APPROVE_PAYMENT"
+          }
+        ],
+        "totp_verified": true,
+        "jit": {
+          "enabled": true,
+          "expires_at": "2026-08-13T09:00:00Z",
+          "grants": [
+            "APPROVE_PAYMENT"
+          ]
+        },
+        "rollback_available": true,
+        "error": null,
+        "timestamp": "2026-08-06T09:01:00Z"
+      },
+      "hash": "sha256:977b865ce00975ffd3ab8bbaafc6d8bfc8e2d44ee230d9ff19b0ac9c67336349"
+    },
+    "snapshot": {
+      "data": {
+        "request_id": "REQ-DEMO-B-001",
+        "before": [
+          "FINANCE_READ",
+          "INVOICE_CREATE",
+          "MODIFY_SUPPLIER_BANK_ACCOUNT"
+        ],
+        "after": [
+          "FINANCE_READ",
+          "INVOICE_CREATE",
+          "MODIFY_SUPPLIER_BANK_ACCOUNT",
+          "APPROVE_PAYMENT"
+        ]
+      },
+      "hash": "sha256:b3b60af32e694d6fd13b7064ca9e9a7bedb4daff6aa17d2f2fba2f28d6f926ed"
+    },
+    "chain": {
+      "blocks": [
+        {
+          "name": "event_context",
+          "type": "event",
+          "hash": "sha256:3f05e34e4be8b385153db0558e6f760b10afa0313c9124c0e8408c8132a5910a"
+        },
+        {
+          "name": "risk_assessment",
+          "type": "risk",
+          "hash": "sha256:2976e80c1303d91b1426f4b47dab2e16967b6244d86056f167ff7077d244c828"
+        },
+        {
+          "name": "approval_dag",
+          "type": "approval",
+          "hash": "sha256:d2b59fc09ea0441eacea1f4a1c216e3a7c2c705093f7476d17d717b4c495e665"
+        },
+        {
+          "name": "execution_result",
+          "type": "execution",
+          "hash": "sha256:977b865ce00975ffd3ab8bbaafc6d8bfc8e2d44ee230d9ff19b0ac9c67336349"
+        },
+        {
+          "name": "permission_snapshot",
+          "type": "snapshot",
+          "hash": "sha256:b3b60af32e694d6fd13b7064ca9e9a7bedb4daff6aa17d2f2fba2f28d6f926ed"
+        },
+        {
+          "name": "expected_delta",
+          "type": "delta",
+          "hash": "sha256:cd80ac8f5e371a6a6f34b94ea41aebac8ebcd75e9f1ea395cfd2bd33eed19761"
+        }
+      ],
+      "chain_root": "sha256:cd80ac8f5e371a6a6f34b94ea41aebac8ebcd75e9f1ea395cfd2bd33eed19761",
+      "block_count": 6
+    },
+    "delta": {
+      "data": {
+        "changes": [
+          {
+            "permission": "APPROVE_PAYMENT",
+            "action": "GRANT",
+            "reason": "经安全委员会+CISO特批，SOD-01 冲突已处理"
+          }
+        ]
+      },
+      "hash": ""
+    }
+  },
+  "report": "# PermiNexus 审计报告\n\n**TraceID**: `TRACE-PERMINEXUS-35A7F8AA582A`\n**Request ID**: `REQ-DEMO-B-001`\n**生成时间**: 2026-08-07 10:47:27 UTC\n**核验结论**: `PASS`\n**哈希链完整性**: ✅ 完整\n\n## 1. 事件上下文（感知）\n\n| 字段 | 值 |\n|------|-----|\n| 事件类型 | PERMISSION_REQUEST |\n| 目标主体 | 刘工 (EMP-004) |\n| 操作 | APPROVE_PAYMENT |\n| 资源 | 财务付款审批权限 |\n\n## 2. 风险评估（判定）\n\n| 字段 | 值 |\n|------|-----|\n| 风险评分 | 95/100 |\n| 风险等级 | L4 (关键风险) |\n| 决策类型 | multi_approval |\n| 是否阻断 | 是 |\n\n### SoD 冲突\n- **SOD-01** — 供应商银行账户修改 vs 付款操作: 刘工(EMP-004)已持有 MODIFY_SUPPLIER_BANK_ACCOUNT，申请 APPROVE_PAYMENT 触发 SOD-01 硬阻断\n\n### 风险因子\n- SoD冲突（硬性禁配）：50 分 (SOD-01: 供应商银行账户修改 vs 付款操作)\n- 权限敏感度：25 分 (APPROVE_PAYMENT 为高危财务权限)\n- 数据密级：20 分 (L4 高敏感 — 涉及资金流出)\n\n## 3. 审批路径（审批）\n\n| 字段 | 值 |\n|------|-----|\n| 审批类型 | MULTI_APPROVAL_BLOCK |\n| SLA | 72h |\n| 确认方式 | 需要 TOTP + JIT |\n| 升级策略 | 如果 72h 任一节点超时，升级至 CEO 最终审批 |\n| 是否阻断 | 否 |\n| 摘要 | 刘工申请 APPROVE_PAYMENT 权限，触发 SOD-01 硬阻断。需安全委员会 + CISO 双重特批，TOTP+JIT 双重确认。 |\n\n### 审批节点\n- **安全委员会** (SOC) ✅ 必须 [TOTP]\n- **企业 CISO** (CISO) ✅ 必须 [TOTP + JIT]\n\n## 4. 执行结果（执行）\n\n| 字段 | 值 |\n|------|-----|\n| 执行状态 | ✅ SUCCESS |\n| 执行 ID | EXEC-DEMO-B-001 |\n| TOTP 验证 | ✅ 通过 |\n| 回滚可用 | 是 |\n| JIT 授权 | 已启用, 过期: 2026-08-13T09:00:00Z |\n\n### 变更明细\n\n| # | 操作 | 权限 | 主体 | 结果 | 详情 |\n|---|------|------|------|------|------|\n| 1 | 授予 | APPROVE_PAYMENT | EMP-004 | ✅ ok | SOD-01 已特批 — 安全委员会 + CISO 审批通过，授予 APPROVE_PAYMENT |\n\n## 5. 权限快照（核验）\n\n**变更前权限**: FINANCE_READ, INVOICE_CREATE, MODIFY_SUPPLIER_BANK_ACCOUNT\n**变更后权限**: FINANCE_READ, INVOICE_CREATE, MODIFY_SUPPLIER_BANK_ACCOUNT, APPROVE_PAYMENT\n\n## 6. 核验结论\n\n**综合结论**: `PASS`\n\n- ✅ **审批路径完整性**: 审批链路完整: 安全委员会 → 企业 CISO\n- ✅ **审批 SLA**: SLA 已设定: 72h\n- ✅ **高危确认方式**: 确认方式: 需要 TOTP + JIT\n- ✅ **快照一致性**: before→after 快照与变更记录一致\n- ✅ **授权一致性**: 执行结果与差集完全一致 (授予 1 项, 回收 0 项)\n- ✅ **JIT 临时授权**: JIT 已启用，过期时间: 2026-08-13T09:00:00Z\n- ✅ **TOTP 双重认证**: TOTP 验证通过\n\n## 7. 证据哈希链\n\n**链根哈希**: `sha256:cd80ac8f5e371a6a6f34b94ea41aebac8ebcd75e9f1ea395cfd2bd33eed19761`\n**证据块数**: 6\n**链完整性**: ✅ 验证通过\n\n- **event_context** (event): `sha256:3f05e34e4be8b385153db0558e6f760b10afa0313c9124c0e8408c8132a5910a`\n- **risk_assessment** (risk): `sha256:2976e80c1303d91b1426f4b47dab2e16967b6244d86056f167ff7077d244c828`\n- **approval_dag** (approval): `sha256:d2b59fc09ea0441eacea1f4a1c216e3a7c2c705093f7476d17d717b4c495e665`\n- **execution_result** (execution): `sha256:977b865ce00975ffd3ab8bbaafc6d8bfc8e2d44ee230d9ff19b0ac9c67336349`\n- **permission_snapshot** (snapshot): `sha256:b3b60af32e694d6fd13b7064ca9e9a7bedb4daff6aa17d2f2fba2f28d6f926ed`\n- **expected_delta** (delta): `sha256:cd80ac8f5e371a6a6f34b94ea41aebac8ebcd75e9f1ea395cfd2bd33eed19761`\n\n---\n*本报告由 PermiNexus Audit Verifier 自动生成，TraceID: `TRACE-PERMINEXUS-35A7F8AA582A`*",
+  "tamper_check": {
+    "chain_valid": true,
+    "mismatches": []
+  }
+}

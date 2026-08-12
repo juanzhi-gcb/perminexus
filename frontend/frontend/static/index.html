@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PermiNexus 2.0 — 自主治理中枢 Dashboard</title>
+<style>
+:root {
+  --bg: #0f1420; --panel: #1a2130; --panel2: #232c3d; --border: #2e3a4f;
+  --blue: #4285F4; --green: #34A853; --yellow: #FBBC04; --red: #EA4335;
+  --purple: #883AE0; --teal: #00897B; --indigo: #3949AB; --deepgreen: #2E7D32;
+  --text: #e8eaed; --muted: #9aa4b0;
+}
+* { margin:0; padding:0; box-sizing:border-box; }
+body { font-family:'Segoe UI','Microsoft YaHei',sans-serif; background:var(--bg); color:var(--text); min-height:100vh; }
+.wrap { max-width:1280px; margin:0 auto; padding:20px; }
+
+header { display:flex; justify-content:space-between; align-items:center; padding:14px 20px;
+  background:linear-gradient(135deg,#121826,#1b2440); border:1px solid var(--border); border-radius:14px; margin-bottom:16px; }
+header h1 { font-size:22px; font-weight:700; letter-spacing:.5px; }
+header h1 span { color:var(--blue); }
+header .sub { color:var(--muted); font-size:13px; margin-top:3px; }
+
+.kpis { display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:10px; margin-bottom:16px; }
+.kpi { background:var(--panel); border:1px solid var(--border); border-radius:12px; padding:14px; text-align:center; }
+.kpi .num { font-size:26px; font-weight:800; }
+.kpi .lbl { color:var(--muted); font-size:12px; margin-top:3px; }
+.kpi.blue .num{color:var(--blue)} .kpi.green .num{color:var(--green)}
+.kpi.yellow .num{color:var(--yellow)} .kpi.red .num{color:var(--red)}
+.kpi.purple .num{color:var(--purple)} .kpi.teal .num{color:var(--teal)}
+
+.panel { background:var(--panel); border:1px solid var(--border); border-radius:14px; padding:18px; margin-bottom:16px; }
+.panel h2 { font-size:17px; margin-bottom:12px; display:flex; align-items:center; gap:8px; }
+.panel h2 .dot { width:9px; height:9px; border-radius:50%; display:inline-block; }
+
+/* 智能体闭环 */
+.agents { display:grid; grid-template-columns:repeat(4,1fr); gap:12px; }
+.agent { background:var(--panel2); border:1px solid var(--border); border-radius:12px; padding:13px; text-align:center; transition:.2s; cursor:pointer; }
+.agent:hover { transform:translateY(-3px); border-color:var(--agent-color,var(--blue)); }
+.agent .tag { width:46px; height:46px; border-radius:12px; display:flex; align-items:center; justify-content:center;
+  font-weight:800; font-size:18px; color:#fff; margin:0 auto 8px; }
+.agent .name { font-weight:700; font-size:14px; }
+.agent .zh { color:var(--muted); font-size:12px; margin-top:2px; }
+.agent .desc { color:var(--muted); font-size:11px; margin-top:6px; opacity:.85; }
+
+/* 标签页 */
+.tabs { display:flex; gap:8px; margin-bottom:14px; }
+.tab { padding:8px 16px; background:var(--panel2); border:1px solid var(--border); border-radius:8px;
+  cursor:pointer; font-size:14px; color:var(--muted); }
+.tab.active { background:var(--blue); color:#fff; border-color:var(--blue); }
+.tabpage { display:none; }
+.tabpage.active { display:block; }
+
+/* 流程步骤 */
+.step { border-left:3px solid var(--blue); padding:10px 14px; margin-bottom:10px; background:var(--panel2); border-radius:0 8px 8px 0; }
+.step .step-h { display:flex; justify-content:space-between; font-weight:700; font-size:14px; color:var(--blue); }
+.step .step-h .agent { color:var(--muted); font-size:12px; font-weight:400; }
+.step .body { margin-top:5px; font-size:13px; color:var(--text); word-break:break-word; }
+
+/* 风险因子条 */
+.factor { margin-bottom:8px; }
+.factor .row { display:flex; justify-content:space-between; font-size:13px; margin-bottom:3px; }
+.bar { height:8px; background:var(--border); border-radius:4px; overflow:hidden; }
+.bar div { height:100%; border-radius:4px; }
+
+/* 徽章 */
+.badge { display:inline-block; padding:3px 10px; border-radius:20px; font-size:12px; font-weight:700; }
+.badge.pass { background:rgba(52,168,83,.2); color:var(--green); }
+.badge.block { background:rgba(234,67,53,.2); color:var(--red); }
+.badge.warn { background:rgba(251,188,4,.2); color:var(--yellow); }
+.badge.info { background:rgba(66,133,244,.2); color:var(--blue); }
+
+/* 审计检查表 */
+.checklist { margin-top:8px; }
+.check { display:flex; align-items:baseline; gap:8px; padding:5px 0; font-size:13px; border-bottom:1px dashed var(--border); }
+.check .ok { color:var(--green); font-weight:800; }
+.check .no { color:var(--red); font-weight:800; }
+
+/* 对照表 */
+.snap { display:flex; gap:14px; margin-top:8px; }
+.snap .box { flex:1; background:var(--panel2); border:1px solid var(--border); border-radius:8px; padding:10px; }
+.snap .box h4 { font-size:12px; color:var(--muted); margin-bottom:6px; }
+.tag-chip { display:inline-block; background:var(--border); border-radius:4px; padding:2px 7px; font-size:11px; margin:2px; }
+
+.mono { font-family:'Consolas','Courier New',monospace; font-size:11px; color:var(--muted); white-space:pre-wrap; }
+footer { text-align:center; color:var(--muted); font-size:12px; padding:16px; }
+.loading, .error { text-align:center; color:var(--muted); padding:20px; }
+.error { color:var(--red); }
+@media(max-width:900px){ .agents{grid-template-columns:repeat(2,1fr)} }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <h1><span>PermiNexus</span> 2.0 — 企业级 Agentic IGA 自主治理中枢</h1>
+      <div class="sub">感知 → 理解 → 判定 → 审批 → 执行 → 审计 → 学习 · 8 智能体闭环</div>
+    </div>
+    <div class="badge info" id="gen-time">加载中…</div>
+  </header>
+
+  <div class="kpis" id="kpis">加载中…</div>
+
+  <div class="panel">
+    <h2><span class="dot" style="background:var(--blue)"></span>8 智能体治理架构</h2>
+    <div class="agents" id="agents"></div>
+  </div>
+
+  <div class="panel">
+    <h2><span class="dot" style="background:var(--purple)"></span>端到端治理演示</h2>
+    <div class="tabs">
+      <div class="tab active" data-tab="b">Demo B · SoD 冲突阻断</div>
+      <div class="tab" data-tab="c">Demo C · 转岗权限回收</div>
+    </div>
+    <div class="tabpage active" id="page-b"></div>
+    <div class="tabpage" id="page-c"></div>
+  </div>
+
+  <footer>PermiNexus 2.0 · 8 Agent IGA 自主治理 · 真实可运行</footer>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+// 支持网关前缀（/permi-dash）下的 API 路径
+const basePath = (() => {
+  const p = location.pathname;
+  if (p.includes('/permi-dash')) return '/permi-dash';
+  return '';
+})();
+const api = async path => (await fetch(basePath + path)).json();
+
+async function init(){
+  const ov = await api('/api/overview');
+  if(ov.generated_at) $('gen-time').textContent = '更新于 ' + ov.generated_at;
+  renderKpis(ov.kpi); renderAgents(ov.agents);
+  loadB();
+}
+function renderKpis(k){
+  const data = [
+    {num:k.data_scale.employees, lbl:'员工', cls:'blue'},
+    {num:k.data_scale.roles, lbl:'角色', cls:'green'},
+    {num:k.data_scale.permissions, lbl:'权限', cls:'yellow'},
+    {num:k.data_scale.sod_rules, lbl:'SoD 规则', cls:'red'},
+    {num:k.governance_learning.insights, lbl:'治理洞察', cls:'purple'},
+    {num:k.governance_learning.baseline_updates, lbl:'基线建议', cls:'teal'},
+    {num:k.audit_learning.assertions, lbl:'闭环断言', cls:'green'},
+  ];
+  $('kpis').innerHTML = data.map(d=>`<div class="kpi ${d.cls}"><div class="num">${d.num}</div><div class="lbl">${d.lbl}</div></div>`).join('');
+}
+function renderAgents(agents){
+  $('agents').innerHTML = agents.map(a=>`<div class="agent" style="--agent-color:${a.color}">
+    <div class="tag" style="background:${a.color}">${a.id}</div>
+    <div class="name">${a.name}</div><div class="zh">${a.zh}</div><div class="desc">${a.desc}</div>
+  </div>`).join('');
+}
+
+async function loadB(){ renderB(await api('/api/demo/b')); }
+async function loadC(){ renderC(await api('/api/demo/c')); }
+
+function renderB(d){
+  if(d.error){ $('page-b').innerHTML = `<div class="error">加载失败: ${d.error}</div>`; return; }
+  const risk=d.risk, audit=d.audit;
+  const factors = (risk.factors||[]).map(f=>{
+    const pct = Math.min(f.score/40*100,100);
+    return `<div class="factor"><div class="row"><span>${f.factor}</span><span>+${f.score} 分</span></div>
+      <div class="bar"><div style="width:${pct}%;background:${f.score>=30?'#EA4335':f.score>=15?'#FBBC04':'#4285F4'}"></div></div></div>`;
+  }).join('');
+  const checks=(audit.checks||[]).map(c=>`<div class="check"><span class="${c.result==='ok'?'ok':'no'}">${c.result==='ok'?'✓':'✗'}</span>${c.check}: ${c.detail||''}</div>`).join('');
+  const sod=(risk.sod_conflicts||[]).map(s=>`<span class="badge block">${s.rule} ${s.severity}</span>`).join(' ');
+
+  $('page-b').innerHTML = `
+    <div class="step">
+      <div class="step-h"><span>① 事件感知</span><span class="agent">event-intent</span></div>
+      <div class="body">${d.event.type} · 申请人 <b>${d.event.subject}</b> · 申请: ${(d.event.resource||[]).join(', ')}</div>
+    </div>
+    <div class="step">
+      <div class="step-h"><span>② 制度合规判定</span><span class="agent">policy-brain</span></div>
+      <div class="body">制度基线判定: ${d.policy.decision}（风险: ${d.policy.risk}）<br>
+        ${(d.policy.references||[]).map(r=>`<div style="color:var(--muted);font-size:12px">📖 [${r.type}] ${r.id}: ${r.content}</div>`).join('')}</div>
+    </div>
+    <div class="step" style="border-color:var(--red)">
+      <div class="step-h"><span>③ 风险评分 + SoD 检测</span><span class="agent">risk-intel</span></div>
+      <div class="body"><span class="badge block">${risk.score} 分 · ${risk.label}</span> ${sod}
+        <span style="color:var(--red);font-weight:700">决策: ${risk.decision}</span><br>
+        ${factors}
+      </div>
+    </div>
+    <div class="step" style="border-color:var(--purple)">
+      <div class="step-h"><span>④ 审批 DAG 编排</span><span class="agent">approval-orchestrator</span></div>
+      <div class="body"><span class="badge info">${d.approval.type}</span> <b>SLA ${d.approval.sla}</b> · 确认: ${d.approval.confirmation}
+        <div class="mono">${d.approval.ascii||''}</div></div>
+    </div>
+    <div class="step" style="border-color:var(--green)">
+      <div class="step-h"><span>⑤ 审计证据包 + 核验</span><span class="agent">audit-verifier</span></div>
+      <div class="body"><span class="badge pass">${audit.status}</span> TraceID: <b>${audit.trace_id}</b>
+        <div class="checklist">${checks}</div>
+        <div style="font-size:12px;color:var(--green);margin-top:6px">🔒 防篡改哈希链 chain_valid = ${audit.tamper.chain_valid}</div>
+      </div>
+    </div>`;
+}
+
+function renderC(d){
+  if(d.error){ $('page-c').innerHTML = `<div class="error">加载失败: ${d.error}</div>`; return; }
+  const id=d.identity, ex=d.execution, audit=d.audit;
+  const checks=(audit.checks||[]).map(c=>`<div class="check"><span class="${c.result==='ok'?'ok':'no'}">${c.result==='ok'?'✓':'✗'}</span>${c.check}: ${c.detail||''}</div>`).join('');
+  $('page-c').innerHTML = `
+    <div class="step">
+      <div class="step-h"><span>① 事件感知</span><span class="agent">event-intent</span></div>
+      <div class="body">${d.event.type} · 转岗主体 <b>${d.event.subject}</b> · DEV_ROLE → PAY_CORE_ROLE</div>
+    </div>
+    <div class="step">
+      <div class="step-h"><span>② 身份差集计算</span><span class="agent">identity-twin</span></div>
+      <div class="body">${id.delta} 项变更<br>
+        <span class="badge pass">新增 ${id.adds.length} 项</span> ${id.adds.map(p=>`<span class="tag-chip">${p}</span>`).join('')}
+        <span class="badge warn" style="margin-left:8px">回收 ${id.rems.length} 项</span> ${id.rems.map(p=>`<span class="tag-chip">${p}</span>`).join('')}</div>
+    </div>
+    <div class="step">
+      <div class="step-h"><span>③ 权限变更风险评估</span><span class="agent">risk-intel</span></div>
+      <div class="body"><span class="badge warn">${d.risk.score} 分 · ${d.risk.label}</span> 资源Owner + 安全Owner 并行审批</div>
+    </div>
+    <div class="step" style="border-color:var(--purple)">
+      <div class="step-h"><span>④ 审批 DAG 编排</span><span class="agent">approval-orchestrator</span></div>
+      <div class="body"><span class="badge info">${d.approval.type}</span> SLA ${d.approval.sla} · JIT 临时授权</div>
+    </div>
+    <div class="step" style="border-color:var(--teal)">
+      <div class="step-h"><span>⑤ 权限执行 + JIT</span><span class="agent">execution-agent</span></div>
+      <div class="body"><span class="badge pass">${ex.status}</span> ${(ex.jit.grants||[]).map(g=>`${g.permission} 至 ${g.expires_at.slice(0,10)}`).join(' · ')||''}
+        <div class="snap">
+          <div class="box"><h4>执行前</h4>${(ex.before||[]).map(p=>`<span class="tag-chip">${p}</span>`).join('')}</div>
+          <div class="box"><h4>执行后</h4>${(ex.after||[]).map(p=>`<span class="tag-chip">${p}</span>`).join('')}</div>
+        </div>
+      </div>
+    </div>
+    <div class="step" style="border-color:var(--green)">
+      <div class="step-h"><span>⑥ 审计证据包 + 核验</span><span class="agent">audit-verifier</span></div>
+      <div class="body"><span class="badge pass">${audit.status}</span> TraceID: <b>${audit.trace_id}</b>
+        <div class="checklist">${checks}</div></div>
+    </div>`;
+}
+
+// 标签页切换
+document.querySelectorAll('.tab').forEach(t=>t.onclick=()=>{
+  document.querySelectorAll('.tab').forEach(x=>x.classList.remove('active'));
+  t.classList.add('active');
+  document.querySelectorAll('.tabpage').forEach(x=>x.classList.remove('active'));
+  $('page-'+t.dataset.tab).classList.add('active');
+});
+
+init();
+</script>
+</body>
+</html>

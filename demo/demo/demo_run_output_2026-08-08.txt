@@ -1,0 +1,218 @@
+[MCP] 错误: JSON parse error: Expecting value: line 1 column 1 (char 0)
+========================================================================
+  PermiNexus Demo B — SoD 冲突阻断（端到端闭环）
+========================================================================
+
+【1】事件感知与意图解析 (event-intent)
+------------------------------------------------------------
+  事件类型: PERMISSION_REQUEST | 主体: 刘工 | 申请权限: ['APPROVE_PAYMENT', '付款审批']
+
+【2】制度合规判定 (policy-brain)
+------------------------------------------------------------
+  合规: True | 决策: 直属负责人或资源Owner单点审批 | 风险: 中
+   📖 [policy_docs.md] 岗位-角色-权限基线: FIN_ROLE: 基线权限=['FINANCE_READ', 'INVOICE_CREATE'], 数据等级
+   📖 [policy_docs.md] MEDIUM_RISK_SINGLE_APPROVAL: 风险评分 55：直属负责人或资源Owner单点审批
+   📖 [policy_docs.md] 数据等级 L3: 敏感：数据Owner审批 + 季度认证
+   📖 [policy_knowledge_base.md] 治理领域 7: Data Classification and Access Control for Highly Sensitive Financial Information: GraphRAG 社区报告 #7
+   ⚠ 制度判定为'直属负责人或资源Owner单点审批'（基于岗位基线，未纳入调用方已有权限的SoD维度，由下方 risk-intel 补齐）
+
+【3】风险评分 + SoD 冲突检测 (risk-intel)
+------------------------------------------------------------
+  评分: 100 | 关键风险 | 决策: 直接阻断 — SoD 硬性禁配，需安全委员会特批+CISO审批。
+   ⛔ SoD 冲突: SOD-01 (modify_supplier_bank_account vs approve_payment) — HARD_BLOCK
+
+【4】审批 DAG 编排 (approval-orchestrator)
+------------------------------------------------------------
+  审批类型: MULTI_APPROVAL_BLOCK | SLA: 72h | 确认: 需要 TOTP + JIT（已阻断：需安全委员会特批 + CISO 审批）
+================================================================
+  审批 DAG: req-PERMISSION_REQUEST-20260808081618-80144579
+  风险: L4 (关键风险) | 评分: 100/100
+  类型: MULTI_APPROVAL_BLOCK | SLA: 72h | 确认: 需要 TOTP + JIT（已阻断：需安全委员会特批 + CISO 审批）
+  🚫 阻断原因: SoD 硬性禁配冲突: SOD-01。需安全委员会特批并经企业 CISO 审批后方可例外授予。
+================================================================
+  ▶ [start]  — 开始
+  🚫 [blocked] 系统 — 系统阻断
+  🚫 [end]  — 结束（已阻断）
+----------------------------------------------------------------
+  审批路径:
+    start → blocked
+    blocked → end
+================================================================
+  升级路径: 如果 72h 超时，立即升级至 CISO 并抄送安全委员会
+
+【5】审计证据包 + 核验 (audit-verifier)
+------------------------------------------------------------
+  TraceID: TRACE-PERMINEXUS-1ED83655E13F
+  核验结论: PASS
+   ✅ 审批路径完整性: 审批链路完整: start → 系统 → end
+   ✅ 审批阻断检查: 已正确阻断: SoD 硬性禁配冲突: SOD-01。需安全委员会特批并经企业 CISO 审批后方可例外授予。
+   ✅ 审批 SLA: SLA 已设定: 72h
+   ✅ 高危确认方式: 确认方式: 需要 TOTP + JIT（已阻断：需安全委员会特批 + CISO 审批）
+   ✅ 快照一致性: before→after 快照与变更记录一致
+  防篡改: chain_valid=True, mismatches=[]
+
+========================================================================
+  Demo B 完整闭环: 事件→制度→风险(SoD阻断)→审批(多方阻断)→审计 ✅
+========================================================================
+[MCP] 错误: JSON parse error: Expecting value: line 1 column 1 (char 0)
+========================================================================
+  PermiNexus Demo C — 转岗权限回收（端到端闭环）
+========================================================================
+
+【1】事件感知与意图解析 (event-intent)
+{
+  "event_type": "TRANSFER",
+  "subject": "张三",
+  "target_role": "支付核心组",
+  "action": "GRANT",
+  "resource": [
+    "PAY_CORE_ROLE"
+  ],
+  "context": {
+    "source_dept": "支付核心组",
+    "target_dept": null,
+    "source_role": "研发",
+    "target_role": "支付核心组",
+    "requested_permissions": [
+      "PAY_CORE_ROLE"
+    ],
+    "trigger": "张三从研发 A 组转岗至支付核心组，岗位由 DEV 调整为 PAY_CORE_ROLE",
+    "priority": "高",
+    "pending_actions": [
+      "GRANT",
+      "REVOKE"
+    ]
+  },
+  "request_id": "req-TRANSFER-20260808081618-8f68bb91",
+  "events": [
+    {
+      "event_type": "TRANSFER",
+      "sub_type": "REVOKE_OLD",
+      "subject": "张三",
+      "target_role": "研发",
+      "action": "REVOKE",
+      "resource": [
+        "研发"
+      ],
+      "context": {
+        "source_dept": "支付核心组",
+        "target_dept": null,
+        "source_role": "研发",
+        "requested_permissions": [
+          "研发"
+        ],
+        "trigger": "转岗: 从 研发 迁移至 支付核心组，回收旧角色权限",
+        "priority": "高",
+        "transition_period_days": 7
+      },
+      "request_id": "req-TRANSFER-20260808081618-8f68bb91-revoke"
+    },
+    {
+      "event_type": "TRANSFER",
+      "sub_type": "GRANT_NEW",
+      "subject": "张三",
+      "target_role": "支付核心组",
+      "action": "GRANT",
+      "resource": [
+        "支付核心组"
+      ],
+      "context": {
+        "source_dept": "支付核心组",
+        "target_dept": null,
+        "target_role": "支付核心组",
+        "requested_permissions": [
+          "支付核心组"
+        ],
+        "trigger": "转岗: 从 研发 迁移至 支付核心组，开通新角色权限",
+        "priority": "高"
+      },
+      "request_id": "req-TRANSFER-20260808081618-8f68bb91-grant"
+    }
+  ]
+}
+
+【2】身份上下文 + 权限差集 (identity-twin)
+  新增(ADD): ['LEDGER_WRITE', 'PAY_WRITE', 'PROD_ADMIN']
+  回收(REMOVE): ['CI_READ', 'REPO_READ']
+    - LEDGER_WRITE → ADD: LEDGER_WRITE 是 PAY_CORE_ROLE 基线权限，当前缺失，须新增授予
+    - PAY_WRITE → ADD: PAY_WRITE 是 PAY_CORE_ROLE 基线权限，当前缺失，须新增授予
+    - PROD_ADMIN → ADD: PROD_ADMIN 是 PAY_CORE_ROLE 基线权限，当前缺失，须新增授予
+
+【3】制度合规判定 (policy-brain)
+  合规: True | 决策: 资源Owner + 安全Owner并行审批 | 风险: 高
+   📖 [policy_docs.md] 岗位-角色-权限基线: PAY_CORE_ROLE 基线权限包含 PAY_WRITE，数据等级 L4
+   📖 [policy_docs.md] HIGH_RISK_PARALLEL_APPROVAL: 风险评分 60：资源Owner + 安全Owner并行审批
+   📖 [policy_docs.md] 数据等级 L4: 高敏感：安全委员会审批 + 强认证(TOTP/生物识别)
+
+【4】权限变更风险评估 (risk-intel)
+  评分: 65 | 高风险 | 决策: 资源Owner + 安全Owner并行审批
+
+【5】审批 DAG 编排 (approval-orchestrator)
+  审批类型: PARALLEL | SLA: 48h
+
+【6】权限执行 + JIT (execution-agent)
+  执行状态: SUCCESS
+  JIT: {'enabled': True, 'grants': [{'permission': 'LEDGER_WRITE', 'subject': 'EMP-001', 'expires_at': '2026-08-15T08:16:18.505981Z'}, {'permission': 'PAY_WRITE', 'subject': 'EMP-001', 'expires_at': '2026-08-15T08:16:18.505990Z'}, {'permission': 'PROD_ADMIN', 'subject': 'EMP-001', 'expires_at': '2026-08-15T08:16:18.505999Z'}]}
+  快照: ['CI_READ', 'REPO_READ'] → ['LEDGER_WRITE', 'PAY_WRITE', 'PROD_ADMIN']
+
+【7】审计证据包 + 核验 (audit-verifier)
+  TraceID: TRACE-PERMINEXUS-3BF6D2F25839
+  核验结论: PASS
+  ✅ 审批路径完整性: 审批链路完整: start → 王财务 → 赵安全 → join → end
+  ✅ 审批 SLA: SLA 已设定: 48h
+  ✅ 高危确认方式: 确认方式: 需要 JIT（临时授权最长 7 天）
+  ✅ 快照一致性: before→after 快照与变更记录一致
+  ✅ 执行状态: 执行成功完成
+  防篡改: chain_valid=True
+
+========================================================================
+  Demo C 完整闭环：事件→差集→风险→审批→执行(JIT)→审计 ✅
+========================================================================
+========================================================================
+  治理学习闭环 (governance-learner #8)
+========================================================================
+
+【1】加载治理数据基线 (data/)
+  - 检测器就绪: SoD / 闲置权限 / 高频低危 / 审批瓶颈 / 策略优化
+
+【2】SoD 风险扫描
+  检出 SoD 冲突风险: 3 处
+   ⛔ ?: 同时持有 SALARY_READ 和 SALARY_MODIFY，违反薪酬数据读写分离原则
+   ⛔ ?: 同时持有 CREATE_SUPPLIER 和 APPROVE_PAYMENT，可创建虚假供应商后自行审批付款
+
+【3】审计-学习闭环 (结合 task-permi-012)
+  审计信号: 2 | 洞察: 8 | 基线建议: 3
+   🎯 REINFORCE_HARD_BLOCK
+      → 审计闭环确认：SOD-01 在 Demo B 中触发 HARD_BLOCK（风险评分 95/100），建议保持
+   🎯 PROMOTE_STANDARD_BASELINE
+      → 审计闭环确认：Demo C 中 张三 (EMP-001) 转岗流程（授予 3 项 + 回收 2 项 + JIT
+   🎯 STANDARDIZE_JIT
+      → 审计闭环确认：Demo B 的 刘工 (EMP-004) 在 L4 风险操作中使用 JIT 临时授权（2026
+  闭环断言: 5/5 通过
+  TraceID 映射: {"Demo B": {"trace_id": "TRACE-PERMINEXUS-35A7F8AA582A", "request_id": "REQ-DEMO
+  ✅ 审计发现→基线建议因果闭环成立
+
+========================================================================
+  治理学习闭环: 数据→洞察→基线建议→(审计→反馈) ✅
+========================================================================
+========================================================================
+  PermiNexus 2.0 - Agentic IGA 自主治理中枢 · 端到端演示
+  闭环: 感知 -> 理解 -> 判定 -> 审批 -> 执行 -> 审计 -> 学习
+  8 智能体全覆盖
+========================================================================
+
+========================================================================
+  >> Demo 1/3: SoD 冲突阻断 (涉及 event/policy/risk/approval/audit)
+========================================================================
+
+========================================================================
+  >> Demo 2/3: 转岗权限回收 (涉及 event/identity/policy/risk/approval/execution/audit)
+========================================================================
+
+========================================================================
+  >> Demo 3/3: 治理学习闭环 (governance-learner + audit-learning)
+========================================================================
+
+========================================================================
+  全部演示完成, 详细说明见 demo_README.md
+========================================================================

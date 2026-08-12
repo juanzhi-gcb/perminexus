@@ -1,0 +1,157 @@
+{
+  "description": "PermiNexus 当前权限分配 — 员工↔权限现状快照，含故意布置的 SoD 违规和越权账号（供 risk-intel/identity-twin 检测与演示）",
+  "generated_by": "execution-agent (task-permi-001)",
+  "generated_at": "2026-08-06T15:30:00Z",
+  "assignments": [
+    {
+      "employee_id": "EMP-001",
+      "employee_name": "张三",
+      "role": "DEV_ROLE",
+      "department": "RND",
+      "sub_group": "RND-A",
+      "baseline_permissions": ["REPO_READ", "CI_READ"],
+      "extra_permissions": [],
+      "total_permissions": ["REPO_READ", "CI_READ"],
+      "sod_violations": [],
+      "notes": "正常状态；Demo C 转岗主角"
+    },
+    {
+      "employee_id": "EMP-002",
+      "employee_name": "李四",
+      "role": "DEV_ROLE",
+      "department": "RND",
+      "sub_group": "RND-B",
+      "baseline_permissions": ["REPO_READ", "CI_READ"],
+      "extra_permissions": ["CROSS_PROJECT_READONLY"],
+      "total_permissions": ["REPO_READ", "CI_READ", "CROSS_PROJECT_READONLY"],
+      "sod_violations": [],
+      "notes": "P7 拥有跨项目只读权限"
+    },
+    {
+      "employee_id": "EMP-003",
+      "employee_name": "王五",
+      "role": "DEV_ROLE",
+      "department": "RND",
+      "sub_group": "RND-A",
+      "baseline_permissions": ["REPO_READ", "CI_READ"],
+      "extra_permissions": ["CROSS_DEPT_RESTRICTED"],
+      "total_permissions": ["REPO_READ", "CI_READ", "CROSS_DEPT_RESTRICTED"],
+      "sod_violations": [],
+      "notes": "P8 主管，拥有跨部门受限权限；RND 资源Owner"
+    },
+    {
+      "employee_id": "EMP-004",
+      "employee_name": "刘工",
+      "role": "FIN_ROLE",
+      "department": "FIN",
+      "sub_group": "FIN-PAY",
+      "baseline_permissions": ["FINANCE_READ", "INVOICE_CREATE"],
+      "extra_permissions": ["MODIFY_SUPPLIER_BANK_ACCOUNT"],
+      "total_permissions": ["FINANCE_READ", "INVOICE_CREATE", "MODIFY_SUPPLIER_BANK_ACCOUNT"],
+      "sod_violations": [],
+      "notes": "Demo B 主角：已持有 MODIFY_SUPPLIER_BANK_ACCOUNT；若申请 APPROVE_PAYMENT 将触发 SOD-01 硬阻断"
+    },
+    {
+      "employee_id": "EMP-005",
+      "employee_name": "马明",
+      "role": "FIN_ROLE",
+      "department": "FIN",
+      "sub_group": "FIN-GENERAL",
+      "baseline_permissions": ["FINANCE_READ", "INVOICE_CREATE"],
+      "extra_permissions": [],
+      "total_permissions": ["FINANCE_READ", "INVOICE_CREATE"],
+      "sod_violations": [],
+      "notes": "正常状态"
+    },
+    {
+      "employee_id": "EMP-006",
+      "employee_name": "赵六",
+      "role": "SEC_ROLE",
+      "department": "SEC",
+      "sub_group": "SEC-OPS",
+      "baseline_permissions": ["SEC_AUDIT", "POLICY_WRITE", "USER_ADMIN"],
+      "extra_permissions": [],
+      "total_permissions": ["SEC_AUDIT", "POLICY_WRITE", "USER_ADMIN"],
+      "sod_violations": [],
+      "notes": "安全管理员三重高危权限；全公司 SECURITY_OWNER；P8 主管"
+    },
+    {
+      "employee_id": "EMP-007",
+      "employee_name": "钱七",
+      "role": "SALARY_ROLE",
+      "department": "HR",
+      "sub_group": "HR-SALARY",
+      "baseline_permissions": ["SALARY_READ", "HRADMIN_BASIC"],
+      "extra_permissions": ["SALARY_MODIFY"],
+      "total_permissions": ["SALARY_READ", "HRADMIN_BASIC", "SALARY_MODIFY"],
+      "sod_violations": [
+        {
+          "rule_id": "SOD-04",
+          "description": "同时持有 SALARY_READ 和 SALARY_MODIFY，违反薪酬数据读写分离原则",
+          "severity": "HARD_BLOCK",
+          "conflict_perms": ["SALARY_READ", "SALARY_MODIFY"],
+          "recommendation": "立即回收 SALARY_MODIFY 或通过安全委员会+CISO 特批"
+        }
+      ],
+      "notes": "⚠️ 故意埋点的 SOD-04 违规 — 供风险引擎和审计核验演示检测"
+    },
+    {
+      "employee_id": "EMP-008",
+      "employee_name": "孙八",
+      "role": "PAY_CORE_ROLE",
+      "department": "FIN",
+      "sub_group": "FIN-PAY",
+      "baseline_permissions": ["PAY_WRITE", "LEDGER_WRITE", "PROD_ADMIN"],
+      "extra_permissions": [],
+      "total_permissions": ["PAY_WRITE", "LEDGER_WRITE", "PROD_ADMIN"],
+      "sod_violations": [],
+      "notes": "支付核心工程师，L4 高敏感权限集"
+    },
+    {
+      "employee_id": "EMP-009",
+      "employee_name": "周九",
+      "role": "BI_ROLE",
+      "department": "BI",
+      "sub_group": "BI-REPORT",
+      "baseline_permissions": ["BI_ANALYST", "DASHBOARD_READONLY"],
+      "extra_permissions": [],
+      "total_permissions": ["BI_ANALYST", "DASHBOARD_READONLY"],
+      "sod_violations": [],
+      "notes": "正常状态；P6 数据分析师"
+    },
+    {
+      "employee_id": "EMP-010",
+      "employee_name": "吴十",
+      "role": "FIN_ROLE",
+      "department": "FIN",
+      "sub_group": "FIN-PAY",
+      "baseline_permissions": ["FINANCE_READ", "INVOICE_CREATE"],
+      "extra_permissions": ["APPROVE_PAYMENT", "CREATE_SUPPLIER"],
+      "total_permissions": ["FINANCE_READ", "INVOICE_CREATE", "APPROVE_PAYMENT", "CREATE_SUPPLIER"],
+      "sod_violations": [
+        {
+          "rule_id": "SOD-02",
+          "description": "同时持有 CREATE_SUPPLIER 和 APPROVE_PAYMENT，可创建虚假供应商后自行审批付款",
+          "severity": "HARD_BLOCK",
+          "conflict_perms": ["CREATE_SUPPLIER", "APPROVE_PAYMENT"],
+          "recommendation": "立即回收其中一项权限，或通过安全委员会+CISO 特批（不合规）"
+        }
+      ],
+      "notes": "⚠️ 故意埋点的 SOD-02 违规 — 财务部主管越权账号，供风险引擎检测"
+    }
+  ],
+  "summary": {
+    "total_employees": 10,
+    "total_roles": 6,
+    "total_unique_permissions": 21,
+    "sod_violations_detected": 2,
+    "violation_details": [
+      "EMP-007 (钱七): SOD-04 — SALARY_READ + SALARY_MODIFY",
+      "EMP-010 (吴十): SOD-02 — CREATE_SUPPLIER + APPROVE_PAYMENT"
+    ],
+    "demo_scenarios_embedded": [
+      "Demo B: EMP-004 (刘工) 已持有 MODIFY_SUPPLIER_BANK_ACCOUNT — 申请 APPROVE_PAYMENT 即触发 SOD-01",
+      "Demo C: EMP-001 (张三) DEV_ROLE — 转岗至 PAY_CORE_ROLE 需回收 REPO_READ/CI_READ + 授予 PAY_WRITE/LEDGER_WRITE/PROD_ADMIN"
+    ]
+  }
+}

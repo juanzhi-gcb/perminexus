@@ -1,0 +1,132 @@
+{
+  "description": "PermiNexus 岗位-角色-权限基线 — 与 GraphRAG 制度图谱实体对齐，每个 ROLE 定义应有权限集合与数据密级",
+  "generated_by": "execution-agent (task-permi-001)",
+  "generated_at": "2026-08-06T15:30:00Z",
+  "data_levels": {
+    "L1_PUBLIC":           {"rank": 1, "description": "公开数据，可任意访问"},
+    "L2_INTERNAL":         {"rank": 2, "description": "内部数据，入职基线获取，离职即回收"},
+    "L3_SENSITIVE":        {"rank": 3, "description": "敏感数据，需数据 Owner 审批，季度认证"},
+    "L4_HIGHLY_SENSITIVE": {"rank": 4, "description": "高敏感数据，需安全委员会审批 + 强认证(TOTP/生物识别)"}
+  },
+  "roles": [
+    {
+      "id": "BI_ROLE",
+      "title": "数据分析师",
+      "title_cn": "数据分析师",
+      "permissions": ["BI_ANALYST", "DASHBOARD_READONLY"],
+      "data_level": "L2_INTERNAL",
+      "description": "数据分析与看板只读",
+      "permission_details": {
+        "BI_ANALYST":          {"data_level": "L2_INTERNAL", "sensitivity": "standard", "description": "BI分析报表查看与自助分析"},
+        "DASHBOARD_READONLY":  {"data_level": "L1_PUBLIC",   "sensitivity": "standard", "description": "企业看板只读"}
+      }
+    },
+    {
+      "id": "FIN_ROLE",
+      "title": "财务专员",
+      "title_cn": "财务专员",
+      "permissions": ["FINANCE_READ", "INVOICE_CREATE"],
+      "data_level": "L3_SENSITIVE",
+      "description": "财务数据读取与发票创建",
+      "permission_details": {
+        "FINANCE_READ":   {"data_level": "L3_SENSITIVE", "sensitivity": "sensitive",   "description": "财务数据只读"},
+        "INVOICE_CREATE": {"data_level": "L3_SENSITIVE", "sensitivity": "sensitive",   "description": "发票创建与提交"}
+      }
+    },
+    {
+      "id": "DEV_ROLE",
+      "title": "研发工程师",
+      "title_cn": "研发工程师",
+      "permissions": ["REPO_READ", "CI_READ"],
+      "data_level": "L2_INTERNAL",
+      "description": "代码仓库读取与 CI 流水线读取",
+      "permission_details": {
+        "REPO_READ": {"data_level": "L2_INTERNAL", "sensitivity": "standard",  "description": "代码仓库只读"},
+        "CI_READ":   {"data_level": "L2_INTERNAL", "sensitivity": "standard",  "description": "CI 流水线只读"}
+      }
+    },
+    {
+      "id": "PAY_CORE_ROLE",
+      "title": "支付核心工程师",
+      "title_cn": "支付核心工程师",
+      "permissions": ["PAY_WRITE", "LEDGER_WRITE", "PROD_ADMIN"],
+      "data_level": "L4_HIGHLY_SENSITIVE",
+      "description": "支付系统写入、账本写入、生产环境管理",
+      "permission_details": {
+        "PAY_WRITE":    {"data_level": "L4_HIGHLY_SENSITIVE", "sensitivity": "high_risk", "description": "支付系统写入操作"},
+        "LEDGER_WRITE": {"data_level": "L4_HIGHLY_SENSITIVE", "sensitivity": "high_risk", "description": "账本写入操作"},
+        "PROD_ADMIN":   {"data_level": "L4_HIGHLY_SENSITIVE", "sensitivity": "critical",  "description": "生产环境管理权限"}
+      }
+    },
+    {
+      "id": "SEC_ROLE",
+      "title": "安全管理员",
+      "title_cn": "安全管理员",
+      "permissions": ["SEC_AUDIT", "POLICY_WRITE", "USER_ADMIN"],
+      "data_level": "L4_HIGHLY_SENSITIVE",
+      "description": "安全审计、策略编写、用户管理",
+      "permission_details": {
+        "SEC_AUDIT":    {"data_level": "L4_HIGHLY_SENSITIVE", "sensitivity": "critical",  "description": "安全日志审计"},
+        "POLICY_WRITE": {"data_level": "L4_HIGHLY_SENSITIVE", "sensitivity": "critical",  "description": "安全策略编写与修改"},
+        "USER_ADMIN":   {"data_level": "L4_HIGHLY_SENSITIVE", "sensitivity": "critical",  "description": "用户账户管理（创建/修改/删除）"}
+      }
+    },
+    {
+      "id": "SALARY_ROLE",
+      "title": "薪酬专员",
+      "title_cn": "薪酬专员",
+      "permissions": ["SALARY_READ", "HRADMIN_BASIC"],
+      "data_level": "L3_SENSITIVE",
+      "description": "薪酬数据读取与基础 HR 管理",
+      "sod_check": true,
+      "permission_details": {
+        "SALARY_READ":   {"data_level": "L3_SENSITIVE", "sensitivity": "sensitive",  "description": "薪酬数据只读"},
+        "HRADMIN_BASIC": {"data_level": "L3_SENSITIVE", "sensitivity": "sensitive",  "description": "基础 HR 管理（员工信息维护等）"}
+      }
+    }
+  ],
+  "rank_extensions": {
+    "P7": {
+      "description": "P7 及以上可申请跨项目只读权限",
+      "permissions": ["CROSS_PROJECT_READONLY"],
+      "approval_required": true
+    },
+    "P8": {
+      "description": "P8 及以上可申请跨部门受限权限（需安全委员会审批）",
+      "permissions": ["CROSS_DEPT_RESTRICTED"],
+      "approval_required": true,
+      "requires_security_committee": true
+    }
+  },
+  "all_permissions_index": {
+    "BI_ANALYST":                       {"data_level": "L2_INTERNAL",        "sensitivity": "standard",   "category": "analytics"},
+    "DASHBOARD_READONLY":               {"data_level": "L1_PUBLIC",          "sensitivity": "standard",   "category": "analytics"},
+    "FINANCE_READ":                     {"data_level": "L3_SENSITIVE",       "sensitivity": "sensitive",  "category": "finance"},
+    "INVOICE_CREATE":                   {"data_level": "L3_SENSITIVE",       "sensitivity": "sensitive",  "category": "finance"},
+    "REPO_READ":                        {"data_level": "L2_INTERNAL",        "sensitivity": "standard",   "category": "development"},
+    "CI_READ":                          {"data_level": "L2_INTERNAL",        "sensitivity": "standard",   "category": "development"},
+    "PAY_WRITE":                        {"data_level": "L4_HIGHLY_SENSITIVE","sensitivity": "high_risk",  "category": "payment"},
+    "PAY_READ":                         {"data_level": "L4_HIGHLY_SENSITIVE","sensitivity": "high_risk",  "category": "payment"},
+    "LEDGER_WRITE":                     {"data_level": "L4_HIGHLY_SENSITIVE","sensitivity": "high_risk",  "category": "payment"},
+    "PROD_ADMIN":                       {"data_level": "L4_HIGHLY_SENSITIVE","sensitivity": "critical",   "category": "infrastructure"},
+    "SEC_AUDIT":                        {"data_level": "L4_HIGHLY_SENSITIVE","sensitivity": "critical",   "category": "security"},
+    "POLICY_WRITE":                     {"data_level": "L4_HIGHLY_SENSITIVE","sensitivity": "critical",   "category": "security"},
+    "USER_ADMIN":                       {"data_level": "L4_HIGHLY_SENSITIVE","sensitivity": "critical",   "category": "security"},
+    "SALARY_READ":                      {"data_level": "L3_SENSITIVE",       "sensitivity": "sensitive",  "category": "hr"},
+    "SALARY_MODIFY":                    {"data_level": "L4_HIGHLY_SENSITIVE","sensitivity": "high_risk",  "category": "hr"},
+    "HRADMIN_BASIC":                    {"data_level": "L3_SENSITIVE",       "sensitivity": "sensitive",  "category": "hr"},
+    "MODIFY_SUPPLIER_BANK_ACCOUNT":     {"data_level": "L4_HIGHLY_SENSITIVE","sensitivity": "critical",   "category": "finance"},
+    "INITIATE_PAYMENT":                 {"data_level": "L4_HIGHLY_SENSITIVE","sensitivity": "high_risk",  "category": "payment"},
+    "APPROVE_PAYMENT":                  {"data_level": "L4_HIGHLY_SENSITIVE","sensitivity": "high_risk",  "category": "payment"},
+    "EXECUTE_PAYMENT":                  {"data_level": "L4_HIGHLY_SENSITIVE","sensitivity": "high_risk",  "category": "payment"},
+    "CREATE_SUPPLIER":                  {"data_level": "L3_SENSITIVE",       "sensitivity": "sensitive",  "category": "finance"},
+    "GRANT_PERMISSION":                 {"data_level": "L4_HIGHLY_SENSITIVE","sensitivity": "critical",   "category": "admin"},
+    "APPROVE_PERMISSION":               {"data_level": "L4_HIGHLY_SENSITIVE","sensitivity": "critical",   "category": "admin"},
+    "PROD_DB_WRITE":                    {"data_level": "L4_HIGHLY_SENSITIVE","sensitivity": "critical",   "category": "infrastructure"},
+    "PROD_DB_AUDIT":                    {"data_level": "L4_HIGHLY_SENSITIVE","sensitivity": "critical",   "category": "infrastructure"},
+    "PROD_DELETE":                      {"data_level": "L4_HIGHLY_SENSITIVE","sensitivity": "critical",   "category": "infrastructure"},
+    "SUPER_ADMIN":                      {"data_level": "L4_HIGHLY_SENSITIVE","sensitivity": "critical",   "category": "admin"},
+    "CROSS_PROJECT_READONLY":           {"data_level": "L2_INTERNAL",        "sensitivity": "standard",   "category": "cross_boundary"},
+    "CROSS_DEPT_RESTRICTED":            {"data_level": "L3_SENSITIVE",       "sensitivity": "sensitive",  "category": "cross_boundary"}
+  }
+}

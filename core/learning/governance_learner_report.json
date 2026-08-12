@@ -1,0 +1,474 @@
+{
+  "report_id": "GLR-20260807-092003",
+  "generated_by": "governance-learner (task-permi-009)",
+  "generated_at": "2026-08-07T09:20:03Z",
+  "period": "2026-08",
+  "summary": {
+    "total_insights": 21,
+    "idle_permissions": 6,
+    "high_freq_low_risk": 8,
+    "sod_risks": 2,
+    "approval_bottlenecks": 4,
+    "baseline_updates": 18
+  },
+  "insights": [
+    {
+      "type": "IDLE_PERMISSION",
+      "employee_id": "EMP-002",
+      "employee_name": "李四",
+      "role": "DEV_ROLE",
+      "department": "RND",
+      "permission": "CROSS_PROJECT_READONLY",
+      "permission_category": "cross_boundary",
+      "permission_sensitivity": "standard",
+      "significance": "低",
+      "finding": "跨项目只读权限（P7 扩展），但员工所在部门 RND 仅 2 个子组，跨项目协作场景有限，90天内无跨项目资源访问记录",
+      "suggestion": "建议回收 CROSS_PROJECT_READONLY（least privilege）；如需保留，由资源Owner季度认证后延期"
+    },
+    {
+      "type": "IDLE_PERMISSION",
+      "employee_id": "EMP-003",
+      "employee_name": "王五",
+      "role": "DEV_ROLE",
+      "department": "RND",
+      "permission": "CROSS_DEPT_RESTRICTED",
+      "permission_category": "cross_boundary",
+      "permission_sensitivity": "sensitive",
+      "significance": "中",
+      "finding": "跨部门受限权限（P8 扩展），90天内无跨部门资源访问记录，且该权限需安全委员会审批方可持有",
+      "suggestion": "建议回收 CROSS_DEPT_RESTRICTED（least privilege）；如需保留，由资源Owner季度认证后延期"
+    },
+    {
+      "type": "IDLE_PERMISSION",
+      "employee_id": "EMP-004",
+      "employee_name": "刘工",
+      "role": "FIN_ROLE",
+      "department": "FIN",
+      "permission": "MODIFY_SUPPLIER_BANK_ACCOUNT",
+      "permission_category": "finance",
+      "permission_sensitivity": "critical",
+      "significance": "高",
+      "finding": "额外权限（超出 FIN_ROLE 角色基线 2 项），超额 1 项，建议审查哪些超额权限可回收",
+      "suggestion": "建议回收 MODIFY_SUPPLIER_BANK_ACCOUNT（least privilege）；如需保留，由资源Owner季度认证后延期"
+    },
+    {
+      "type": "IDLE_PERMISSION",
+      "employee_id": "EMP-007",
+      "employee_name": "钱七",
+      "role": "SALARY_ROLE",
+      "department": "HR",
+      "permission": "SALARY_MODIFY",
+      "permission_category": "hr",
+      "permission_sensitivity": "high_risk",
+      "significance": "高",
+      "finding": "额外权限（超出 SALARY_ROLE 角色基线 2 项），超额 1 项，建议审查哪些超额权限可回收",
+      "suggestion": "建议回收 SALARY_MODIFY（least privilege）；如需保留，由资源Owner季度认证后延期"
+    },
+    {
+      "type": "IDLE_PERMISSION",
+      "employee_id": "EMP-010",
+      "employee_name": "吴十",
+      "role": "FIN_ROLE",
+      "department": "FIN",
+      "permission": "APPROVE_PAYMENT",
+      "permission_category": "payment",
+      "permission_sensitivity": "high_risk",
+      "significance": "高",
+      "finding": "额外权限（超出 FIN_ROLE 角色基线 2 项），超额 2 项，建议审查哪些超额权限可回收",
+      "suggestion": "建议回收 APPROVE_PAYMENT（least privilege）；如需保留，由资源Owner季度认证后延期"
+    },
+    {
+      "type": "IDLE_PERMISSION",
+      "employee_id": "EMP-010",
+      "employee_name": "吴十",
+      "role": "FIN_ROLE",
+      "department": "FIN",
+      "permission": "CREATE_SUPPLIER",
+      "permission_category": "finance",
+      "permission_sensitivity": "sensitive",
+      "significance": "中",
+      "finding": "额外权限（超出 FIN_ROLE 角色基线 2 项），超额 2 项，建议审查哪些超额权限可回收",
+      "suggestion": "建议回收 CREATE_SUPPLIER（least privilege）；如需保留，由资源Owner季度认证后延期"
+    },
+    {
+      "type": "HIGH_FREQ_LOW_RISK",
+      "role": "BI_ROLE",
+      "role_title": "数据分析师",
+      "permission": "BI_ANALYST",
+      "role_member_count": 1,
+      "estimated_risk_score": 5,
+      "data_level": "L2_INTERNAL",
+      "sensitivity": "standard",
+      "significance": "中",
+      "finding": "角色 BI_ROLE（1人）的权限 BI_ANALYST 数据密级 L2_INTERNAL、敏感度 standard，估算风险评分 5（L1 低风险），按 PERMISSION_CHANGE_POLICY 可自动执行",
+      "suggestion": "建议将 BI_ANALYST 纳入自动基线：BI_ROLE 角色成员申请 该权限可自动审批（评分 0-29 区间），仅需事后通知"
+    },
+    {
+      "type": "HIGH_FREQ_LOW_RISK",
+      "role": "BI_ROLE",
+      "role_title": "数据分析师",
+      "permission": "DASHBOARD_READONLY",
+      "role_member_count": 1,
+      "estimated_risk_score": 0,
+      "data_level": "L1_PUBLIC",
+      "sensitivity": "standard",
+      "significance": "中",
+      "finding": "角色 BI_ROLE（1人）的权限 DASHBOARD_READONLY 数据密级 L1_PUBLIC、敏感度 standard，估算风险评分 0（L1 低风险），按 PERMISSION_CHANGE_POLICY 可自动执行",
+      "suggestion": "建议将 DASHBOARD_READONLY 纳入自动基线：BI_ROLE 角色成员申请 该权限可自动审批（评分 0-29 区间），仅需事后通知"
+    },
+    {
+      "type": "HIGH_FREQ_LOW_RISK",
+      "role": "FIN_ROLE",
+      "role_title": "财务专员",
+      "permission": "FINANCE_READ",
+      "role_member_count": 3,
+      "estimated_risk_score": 25,
+      "data_level": "L3_SENSITIVE",
+      "sensitivity": "sensitive",
+      "significance": "中",
+      "finding": "角色 FIN_ROLE（3人）的权限 FINANCE_READ 数据密级 L3_SENSITIVE、敏感度 sensitive，估算风险评分 25（L1 低风险），按 PERMISSION_CHANGE_POLICY 可自动执行",
+      "suggestion": "建议将 FINANCE_READ 纳入自动基线：FIN_ROLE 角色成员申请 该权限可自动审批（评分 0-29 区间），仅需事后通知"
+    },
+    {
+      "type": "HIGH_FREQ_LOW_RISK",
+      "role": "FIN_ROLE",
+      "role_title": "财务专员",
+      "permission": "INVOICE_CREATE",
+      "role_member_count": 3,
+      "estimated_risk_score": 25,
+      "data_level": "L3_SENSITIVE",
+      "sensitivity": "sensitive",
+      "significance": "中",
+      "finding": "角色 FIN_ROLE（3人）的权限 INVOICE_CREATE 数据密级 L3_SENSITIVE、敏感度 sensitive，估算风险评分 25（L1 低风险），按 PERMISSION_CHANGE_POLICY 可自动执行",
+      "suggestion": "建议将 INVOICE_CREATE 纳入自动基线：FIN_ROLE 角色成员申请 该权限可自动审批（评分 0-29 区间），仅需事后通知"
+    },
+    {
+      "type": "HIGH_FREQ_LOW_RISK",
+      "role": "DEV_ROLE",
+      "role_title": "研发工程师",
+      "permission": "REPO_READ",
+      "role_member_count": 3,
+      "estimated_risk_score": 5,
+      "data_level": "L2_INTERNAL",
+      "sensitivity": "standard",
+      "significance": "中",
+      "finding": "角色 DEV_ROLE（3人）的权限 REPO_READ 数据密级 L2_INTERNAL、敏感度 standard，估算风险评分 5（L1 低风险），按 PERMISSION_CHANGE_POLICY 可自动执行",
+      "suggestion": "建议将 REPO_READ 纳入自动基线：DEV_ROLE 角色成员申请 该权限可自动审批（评分 0-29 区间），仅需事后通知"
+    },
+    {
+      "type": "HIGH_FREQ_LOW_RISK",
+      "role": "DEV_ROLE",
+      "role_title": "研发工程师",
+      "permission": "CI_READ",
+      "role_member_count": 3,
+      "estimated_risk_score": 5,
+      "data_level": "L2_INTERNAL",
+      "sensitivity": "standard",
+      "significance": "中",
+      "finding": "角色 DEV_ROLE（3人）的权限 CI_READ 数据密级 L2_INTERNAL、敏感度 standard，估算风险评分 5（L1 低风险），按 PERMISSION_CHANGE_POLICY 可自动执行",
+      "suggestion": "建议将 CI_READ 纳入自动基线：DEV_ROLE 角色成员申请 该权限可自动审批（评分 0-29 区间），仅需事后通知"
+    },
+    {
+      "type": "HIGH_FREQ_LOW_RISK",
+      "role": "SALARY_ROLE",
+      "role_title": "薪酬专员",
+      "permission": "SALARY_READ",
+      "role_member_count": 1,
+      "estimated_risk_score": 25,
+      "data_level": "L3_SENSITIVE",
+      "sensitivity": "sensitive",
+      "significance": "中",
+      "finding": "角色 SALARY_ROLE（1人）的权限 SALARY_READ 数据密级 L3_SENSITIVE、敏感度 sensitive，估算风险评分 25（L1 低风险），按 PERMISSION_CHANGE_POLICY 可自动执行",
+      "suggestion": "建议将 SALARY_READ 纳入自动基线：SALARY_ROLE 角色成员申请 该权限可自动审批（评分 0-29 区间），仅需事后通知"
+    },
+    {
+      "type": "HIGH_FREQ_LOW_RISK",
+      "role": "SALARY_ROLE",
+      "role_title": "薪酬专员",
+      "permission": "HRADMIN_BASIC",
+      "role_member_count": 1,
+      "estimated_risk_score": 25,
+      "data_level": "L3_SENSITIVE",
+      "sensitivity": "sensitive",
+      "significance": "中",
+      "finding": "角色 SALARY_ROLE（1人）的权限 HRADMIN_BASIC 数据密级 L3_SENSITIVE、敏感度 sensitive，估算风险评分 25（L1 低风险），按 PERMISSION_CHANGE_POLICY 可自动执行",
+      "suggestion": "建议将 HRADMIN_BASIC 纳入自动基线：SALARY_ROLE 角色成员申请 该权限可自动审批（评分 0-29 区间），仅需事后通知"
+    },
+    {
+      "type": "SOD_RISK",
+      "employee_id": "EMP-007",
+      "employee_name": "钱七",
+      "role": "SALARY_ROLE",
+      "department": "HR",
+      "sod_rule_id": "SOD-04",
+      "sod_rule_name": "薪酬数据读取 vs 薪酬数据修改",
+      "conflict_perms": [
+        "SALARY_READ",
+        "SALARY_MODIFY"
+      ],
+      "severity": "HARD_BLOCK",
+      "risk_level": "CRITICAL",
+      "significance": "高",
+      "finding": "同时持有 SALARY_READ 和 SALARY_MODIFY，违反薪酬数据读写分离原则",
+      "suggestion": "立即回收 SALARY_MODIFY 或通过安全委员会+CISO 特批",
+      "is_explicitly_planted": true
+    },
+    {
+      "type": "SOD_RISK",
+      "employee_id": "EMP-010",
+      "employee_name": "吴十",
+      "role": "FIN_ROLE",
+      "department": "FIN",
+      "sod_rule_id": "SOD-02",
+      "sod_rule_name": "创建供应商 vs 审批付款",
+      "conflict_perms": [
+        "CREATE_SUPPLIER",
+        "APPROVE_PAYMENT"
+      ],
+      "severity": "HARD_BLOCK",
+      "risk_level": "CRITICAL",
+      "significance": "高",
+      "finding": "同时持有 CREATE_SUPPLIER 和 APPROVE_PAYMENT，可创建虚假供应商后自行审批付款",
+      "suggestion": "立即回收其中一项权限，或通过安全委员会+CISO 特批（不合规）",
+      "is_explicitly_planted": true
+    },
+    {
+      "type": "SOD_RISK",
+      "subtype": "EXPOSURE_SUMMARY",
+      "affected_employees": 2,
+      "total_employees": 10,
+      "exposure_ratio": "20%",
+      "violation_count": 2,
+      "unique_rules": [
+        "SOD-04",
+        "SOD-02"
+      ],
+      "significance": "高",
+      "finding": "SoD 冲突暴露面：2/10 员工受影响 （20%），涉及 2 条 SoD 规则",
+      "suggestion": "建议立即修复上述 SoD 违规，并启用持续 SoD 冲突检测 + 自动告警"
+    },
+    {
+      "type": "APPROVAL_BOTTLENECK",
+      "bottleneck_type": "SECURITY_OWNER_CONCENTRATION",
+      "employee_id": "EMP-006",
+      "employee_name": "赵六",
+      "role": "SEC_ROLE",
+      "covered_departments": [
+        "研发部",
+        "财务部",
+        "安全部",
+        "人事部",
+        "数据分析部"
+      ],
+      "department_count": 5,
+      "significance": "高",
+      "finding": "赵六（SEC_ROLE）兼任 5 个部门的安全Owner（研发部, 财务部, 安全部, 人事部, 数据分析部），所有 L3/L4 高风险权限变更均需此人审批，形成单点瓶颈",
+      "suggestion": "建议为各部门配备独立的安全Owner，或设置安全Owner代理池，避免审批集中在单一人员。当前 赵六 实际承担 5 个部门的安全审批职责，SLA 风险极高"
+    },
+    {
+      "type": "APPROVAL_BOTTLENECK",
+      "bottleneck_type": "APPROVER_SOD_CONFLICT",
+      "employee_id": "EMP-010",
+      "employee_name": "吴十",
+      "role": "FIN_ROLE",
+      "department": "FIN",
+      "department_name": "财务部",
+      "approval_role": "资源Owner",
+      "significance": "高",
+      "finding": "吴十 是 财务部 的资源Owner兼审批人，但其自身存在 SoD 违规: SOD-02",
+      "suggestion": "建议立即剥离 吴十 的审批人角色，或先修复其自身的 SoD 违规再恢复审批权。当前状态存在审批人利益冲突风险"
+    },
+    {
+      "type": "APPROVAL_BOTTLENECK",
+      "bottleneck_type": "HIGH_RISK_PERM_CONCENTRATION",
+      "employee_id": "EMP-006",
+      "employee_name": "赵六",
+      "role": "SEC_ROLE",
+      "department": "SEC",
+      "permission_count": 3,
+      "permissions": [
+        "SEC_AUDIT",
+        "POLICY_WRITE",
+        "USER_ADMIN"
+      ],
+      "significance": "高",
+      "finding": "赵六 集中持有 3 项 高危/关键权限（SEC_AUDIT, POLICY_WRITE, USER_ADMIN），该账户一旦被攻破将导致灾难性后果",
+      "suggestion": "建议将 赵六 的权限拆分为多个角色，由不同人员持有（least privilege + 职责分离）。建议拆分为：审计角色（SEC_AUDIT）+ 策略管理角色（POLICY_WRITE）+ 用户管理角色（USER_ADMIN），分别由不同安全管理员持有"
+    },
+    {
+      "type": "APPROVAL_BOTTLENECK",
+      "bottleneck_type": "HIGH_RISK_PERM_CONCENTRATION",
+      "employee_id": "EMP-008",
+      "employee_name": "孙八",
+      "role": "PAY_CORE_ROLE",
+      "department": "FIN",
+      "permission_count": 3,
+      "permissions": [
+        "PAY_WRITE",
+        "LEDGER_WRITE",
+        "PROD_ADMIN"
+      ],
+      "significance": "高",
+      "finding": "孙八 集中持有 3 项 高危/关键权限（PAY_WRITE, LEDGER_WRITE, PROD_ADMIN），该账户一旦被攻破将导致灾难性后果",
+      "suggestion": "建议将 孙八 的权限拆分为多个角色，由不同人员持有（least privilege + 职责分离）。建议拆分为：审计角色（SEC_AUDIT）+ 策略管理角色（POLICY_WRITE）+ 用户管理角色（USER_ADMIN），分别由不同安全管理员持有"
+    }
+  ],
+  "baseline_updates": [
+    {
+      "permission": "BI_ANALYST",
+      "role": "BI_ROLE",
+      "action": "纳入自动基线",
+      "reason": "角色 BI_ROLE（1人）的 BI_ANALYST 权限估算风险评分 5 （L1 低风险），符合 PERMISSION_CHANGE_POLICY 自动执行条件。建议：该角色成员申请此权限 → 自动审批 + 事后通知。",
+      "estimated_risk_score": 5,
+      "policy_routing": "LOW_RISK_AUTO_EXECUTION"
+    },
+    {
+      "permission": "DASHBOARD_READONLY",
+      "role": "BI_ROLE",
+      "action": "纳入自动基线",
+      "reason": "角色 BI_ROLE（1人）的 DASHBOARD_READONLY 权限估算风险评分 0 （L1 低风险），符合 PERMISSION_CHANGE_POLICY 自动执行条件。建议：该角色成员申请此权限 → 自动审批 + 事后通知。",
+      "estimated_risk_score": 0,
+      "policy_routing": "LOW_RISK_AUTO_EXECUTION"
+    },
+    {
+      "permission": "FINANCE_READ",
+      "role": "FIN_ROLE",
+      "action": "纳入自动基线",
+      "reason": "角色 FIN_ROLE（3人）的 FINANCE_READ 权限估算风险评分 25 （L1 低风险），符合 PERMISSION_CHANGE_POLICY 自动执行条件。建议：该角色成员申请此权限 → 自动审批 + 事后通知。",
+      "estimated_risk_score": 25,
+      "policy_routing": "LOW_RISK_AUTO_EXECUTION"
+    },
+    {
+      "permission": "INVOICE_CREATE",
+      "role": "FIN_ROLE",
+      "action": "纳入自动基线",
+      "reason": "角色 FIN_ROLE（3人）的 INVOICE_CREATE 权限估算风险评分 25 （L1 低风险），符合 PERMISSION_CHANGE_POLICY 自动执行条件。建议：该角色成员申请此权限 → 自动审批 + 事后通知。",
+      "estimated_risk_score": 25,
+      "policy_routing": "LOW_RISK_AUTO_EXECUTION"
+    },
+    {
+      "permission": "REPO_READ",
+      "role": "DEV_ROLE",
+      "action": "纳入自动基线",
+      "reason": "角色 DEV_ROLE（3人）的 REPO_READ 权限估算风险评分 5 （L1 低风险），符合 PERMISSION_CHANGE_POLICY 自动执行条件。建议：该角色成员申请此权限 → 自动审批 + 事后通知。",
+      "estimated_risk_score": 5,
+      "policy_routing": "LOW_RISK_AUTO_EXECUTION"
+    },
+    {
+      "permission": "CI_READ",
+      "role": "DEV_ROLE",
+      "action": "纳入自动基线",
+      "reason": "角色 DEV_ROLE（3人）的 CI_READ 权限估算风险评分 5 （L1 低风险），符合 PERMISSION_CHANGE_POLICY 自动执行条件。建议：该角色成员申请此权限 → 自动审批 + 事后通知。",
+      "estimated_risk_score": 5,
+      "policy_routing": "LOW_RISK_AUTO_EXECUTION"
+    },
+    {
+      "permission": "SALARY_READ",
+      "role": "SALARY_ROLE",
+      "action": "纳入自动基线",
+      "reason": "角色 SALARY_ROLE（1人）的 SALARY_READ 权限估算风险评分 25 （L1 低风险），符合 PERMISSION_CHANGE_POLICY 自动执行条件。建议：该角色成员申请此权限 → 自动审批 + 事后通知。",
+      "estimated_risk_score": 25,
+      "policy_routing": "LOW_RISK_AUTO_EXECUTION"
+    },
+    {
+      "permission": "HRADMIN_BASIC",
+      "role": "SALARY_ROLE",
+      "action": "纳入自动基线",
+      "reason": "角色 SALARY_ROLE（1人）的 HRADMIN_BASIC 权限估算风险评分 25 （L1 低风险），符合 PERMISSION_CHANGE_POLICY 自动执行条件。建议：该角色成员申请此权限 → 自动审批 + 事后通知。",
+      "estimated_risk_score": 25,
+      "policy_routing": "LOW_RISK_AUTO_EXECUTION"
+    },
+    {
+      "permission": "CROSS_PROJECT_READONLY",
+      "action": "回收",
+      "affected_employees": [
+        "EMP-002"
+      ],
+      "reason": "CROSS_PROJECT_READONLY 在 1 名员工处检测为闲置（>90天无使用）。建议：回收该权限，或要求资源Owner季度认证后延期。受影响员工：李四(EMP-002)",
+      "policy_routing": "LEAST_PRIVILEGE_ENFORCEMENT"
+    },
+    {
+      "permission": "CROSS_DEPT_RESTRICTED",
+      "action": "回收",
+      "affected_employees": [
+        "EMP-003"
+      ],
+      "reason": "CROSS_DEPT_RESTRICTED 在 1 名员工处检测为闲置（>90天无使用）。建议：回收该权限，或要求资源Owner季度认证后延期。受影响员工：王五(EMP-003)",
+      "policy_routing": "LEAST_PRIVILEGE_ENFORCEMENT"
+    },
+    {
+      "permission": "MODIFY_SUPPLIER_BANK_ACCOUNT",
+      "action": "回收",
+      "affected_employees": [
+        "EMP-004"
+      ],
+      "reason": "MODIFY_SUPPLIER_BANK_ACCOUNT 在 1 名员工处检测为闲置（>90天无使用）。建议：回收该权限，或要求资源Owner季度认证后延期。受影响员工：刘工(EMP-004)",
+      "policy_routing": "LEAST_PRIVILEGE_ENFORCEMENT"
+    },
+    {
+      "permission": "SALARY_MODIFY",
+      "action": "回收",
+      "affected_employees": [
+        "EMP-007"
+      ],
+      "reason": "SALARY_MODIFY 在 1 名员工处检测为闲置（>90天无使用）。建议：回收该权限，或要求资源Owner季度认证后延期。受影响员工：钱七(EMP-007)",
+      "policy_routing": "LEAST_PRIVILEGE_ENFORCEMENT"
+    },
+    {
+      "permission": "APPROVE_PAYMENT",
+      "action": "回收",
+      "affected_employees": [
+        "EMP-010"
+      ],
+      "reason": "APPROVE_PAYMENT 在 1 名员工处检测为闲置（>90天无使用）。建议：回收该权限，或要求资源Owner季度认证后延期。受影响员工：吴十(EMP-010)",
+      "policy_routing": "LEAST_PRIVILEGE_ENFORCEMENT"
+    },
+    {
+      "permission": "CREATE_SUPPLIER",
+      "action": "回收",
+      "affected_employees": [
+        "EMP-010"
+      ],
+      "reason": "CREATE_SUPPLIER 在 1 名员工处检测为闲置（>90天无使用）。建议：回收该权限，或要求资源Owner季度认证后延期。受影响员工：吴十(EMP-010)",
+      "policy_routing": "LEAST_PRIVILEGE_ENFORCEMENT"
+    },
+    {
+      "permission": "SALARY_READ, SALARY_MODIFY",
+      "employee_id": "EMP-007",
+      "employee_name": "钱七",
+      "sod_rule": "SOD-04",
+      "action": "立即回收或特批",
+      "reason": "员工 钱七（EMP-007）违反 SOD-04：同时持有 SALARY_READ 和 SALARY_MODIFY，违反薪酬数据读写分离原则",
+      "policy_routing": "SOD_HARD_BLOCK",
+      "priority": "CRITICAL"
+    },
+    {
+      "permission": "CREATE_SUPPLIER, APPROVE_PAYMENT",
+      "employee_id": "EMP-010",
+      "employee_name": "吴十",
+      "sod_rule": "SOD-02",
+      "action": "立即回收或特批",
+      "reason": "员工 吴十（EMP-010）违反 SOD-02：同时持有 CREATE_SUPPLIER 和 APPROVE_PAYMENT，可创建虚假供应商后自行审批付款",
+      "policy_routing": "SOD_HARD_BLOCK",
+      "priority": "CRITICAL"
+    },
+    {
+      "type": "组织优化",
+      "bottleneck_type": "SECURITY_OWNER_CONCENTRATION",
+      "action": "安全Owner分散化",
+      "employee_id": "EMP-006",
+      "employee_name": "赵六",
+      "reason": "赵六 兼任 5 个部门的安全Owner （研发部, 财务部, 安全部, 人事部, 数据分析部），形成审批单点故障。建议：为每个部门指定独立安全Owner，或配置审批代理池保证 SLA。",
+      "policy_routing": "ORG_STRUCTURE_OPTIMIZATION"
+    },
+    {
+      "type": "审批人合规",
+      "bottleneck_type": "APPROVER_SOD_CONFLICT",
+      "action": "暂停审批权",
+      "employee_id": "EMP-010",
+      "employee_name": "吴十",
+      "reason": "吴十 作为 财务部 资源Owner/审批人，自身存在 SoD 违规，审批权需暂停直至违规修复。",
+      "policy_routing": "APPROVER_COMPLIANCE_CHECK"
+    }
+  ]
+}

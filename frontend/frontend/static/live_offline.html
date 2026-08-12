@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PermiNexus 2.0 — 实时治理监控大屏（离线实时版）</title>
+<style>
+:root{--bg:#0a0e1a;--panel:#121a2b;--panel2:#1b2540;--border:#24314f;--blue:#4d8dff;--green:#34c77b;--yellow:#ffd166;--red:#ff5d5d;--purple:#a06bff;--teal:#2ec4b6;--text:#eaf0fb;--muted:#8b98b8}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Segoe UI','Microsoft YaHei',monospace;background:var(--bg);color:var(--text);height:100vh;overflow:hidden}
+.dash{display:flex;height:100vh}
+.side{width:280px;background:var(--panel);border-right:1px solid var(--border);display:flex;flex-direction:column;padding:16px;flex-shrink:0}
+.logo{font-size:20px;font-weight:800}.logo b{color:var(--blue)}
+.ver{font-size:11px;color:var(--muted);margin-bottom:14px}
+.clock{font-size:34px;font-weight:800;font-family:'Consolas',monospace;margin-bottom:2px}
+.cdate{font-size:12px;color:var(--muted);margin-bottom:12px;font-family:'Segoe UI','Microsoft YaHei'}
+.liveflag{display:flex;align-items:center;gap:7px;font-size:12px;color:var(--green);margin-bottom:16px;background:rgba(52,199,123,.1);border:1px solid rgba(52,199,123,.3);border-radius:8px;padding:6px 10px}
+.liveflag .dot{width:9px;height:9px;border-radius:50%;background:var(--green);animation:blink 1.1s infinite}
+@keyframes blink{50%{opacity:.15}}
+.kpit{font-size:12px;color:var(--muted);margin-bottom:6px}
+.kpis{display:flex;flex-direction:column;gap:7px}
+.kpi{background:var(--panel2);border:1px solid var(--border);border-radius:10px;padding:8px 12px;display:flex;justify-content:space-between;align-items:center}
+.kpi .kl{font-size:12px;color:var(--muted)}.kpi .kn{font-size:19px;font-weight:800}
+.kpi .kn.b{color:var(--blue)}.kpi .kn.g{color:var(--green)}.kpi .kn.y{color:var(--yellow)}.kpi .kn.r{color:var(--red)}
+.main{flex:1;display:flex;flex-direction:column;padding:18px;overflow:hidden}
+.ttl{font-size:15px;font-weight:700;margin-bottom:12px}.ttl small{color:var(--muted);font-weight:400;font-size:12px}
+.agents{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:14px}
+.ag{background:var(--panel);border:1px solid var(--border);border-radius:12px;padding:11px;position:relative;overflow:hidden;transition:.15s}
+.ag.hot{border-color:var(--green);box-shadow:0 0 14px rgba(52,199,123,.35)}
+.ag .ah{display:flex;align-items:center;gap:8px;margin-bottom:6px}
+.ag .anum{width:25px;height:25px;border-radius:7px;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:13px}
+.ag .aname{font-size:13px;font-weight:700}.ag .azh{font-size:11px;color:var(--muted)}
+.ag .stat{display:flex;justify-content:space-between;font-size:11px;color:var(--muted);margin-top:4px}
+.ag .cnt{font-size:15px;font-weight:800;color:var(--blue)}
+.evwrap{flex:1;background:var(--panel);border:1px solid var(--border);border-radius:14px;display:flex;flex-direction:column;overflow:hidden;min-height:0}
+.evhead{display:flex;justify-content:space-between;align-items:center;padding:11px 16px;border-bottom:1px solid var(--border);font-weight:700;font-size:14px}
+.evhead .lbl{display:flex;align-items:center;gap:7px}.evhead .cnt{font-size:12px;color:var(--muted);font-weight:400}
+.evlist{flex:1;overflow-y:auto;padding:10px 14px;display:flex;flex-direction:column;gap:7px;min-height:0}
+.ev{display:flex;gap:9px;padding:8px 10px;border-radius:8px;border-left:3px solid var(--muted);background:var(--panel2);animation:slide .3s}
+@keyframes slide{from{opacity:0;transform:translateX(20px)}to{opacity:1}}
+.ev .time{font-size:11px;color:var(--muted);white-space:nowrap;padding-top:1px}
+.ev .badge{font-size:10px;font-weight:700;padding:1px 6px;border-radius:4px;white-space:nowrap;height:fit-content}
+.ev .tag{font-size:10px;color:var(--muted);border:1px solid var(--border);border-radius:4px;padding:1px 5px;white-space:nowrap;height:fit-content}
+.ev .txt{font-size:12.5px;color:var(--text)}
+.ev.info{border-left-color:var(--blue)}.ev.warn{border-left-color:var(--yellow)}
+.ev.error{border-left-color:var(--red)}.ev.success{border-left-color:var(--green)}
+.foot{display:flex;gap:10px;padding:12px 2px 0}
+.btn{background:var(--blue);color:#fff;border:none;border-radius:8px;padding:9px 16px;font-size:13px;font-weight:700;cursor:pointer;font-family:'Segoe UI','Microsoft YaHei'}
+.btn:hover{filter:brightness(1.12)}.btn.green{background:var(--green)}
+.btn.gray{background:var(--panel2);border:1px solid var(--border);color:var(--text)}
+.notice{background:rgba(251,188,4,.12);border:1px solid var(--yellow);color:var(--yellow);border-radius:8px;padding:6px 12px;font-size:11px;margin-bottom:12px}
+@media(max-width:1000px){.agents{grid-template-columns:repeat(2,1fr)}}
+</style>
+</head>
+<body>
+<div class="dash">
+  <div class="side">
+    <div class="logo">Permi<b>Nexus</b> 2.0</div>
+    <div class="ver">实时治理监控 · 本地离线实时版</div>
+    <div class="clock" id="clock">--:--:--</div>
+    <div class="cdate" id="cdate"></div>
+    <div class="liveflag"><span class="dot"></span> 实时流运行中 · 本地事件模拟器</div>
+    <div class="kpit">核心指标（数据来自真实模块）</div>
+    <div id="kpis" class="kpis"></div>
+    <div style="flex:1"></div>
+    <div class="notice">⚙️ 本版已内联真实数据 + 内置事件模拟器，无需服务器。如需连真实后端实时引擎，请用在线版。</div>
+  </div>
+  <div class="main">
+    <div class="ttl">8 智能体实时状态 <small>· 事件处理数实时跳动</small></div>
+    <div class="agents" id="agents"></div>
+    <div class="evwrap">
+      <div class="evhead"><span class="lbl">🟢 实时治理事件流 <span class="cnt" id="evcnt">0 条</span></span>
+        <span style="font-size:11px;color:var(--muted)">模拟实时推送 · 基于真实治理规则</span></div>
+      <div class="evlist" id="evlist"></div>
+    </div>
+    <div class="foot">
+      <button class="btn" id="pauseBtn">⏸ 暂停实时流</button>
+      <button class="btn green" id="burstBtn">⚡ 快进（密集推送）</button>
+      <button class="btn gray" id="clearBtn">清除事件</button>
+    </div>
+  </div>
+</div>
+<script>
+const D = {"agents": [{"id": 1, "name": "event-intent", "zh": "事件与意图感知", "desc": "解析治理事件为结构化意图", "color": "#4285F4"}, {"id": 2, "name": "identity-twin", "zh": "身份孪生上下文", "desc": "身份上下文构建与权限差集", "color": "#34A853"}, {"id": 3, "name": "policy-brain", "zh": "制度策略大脑", "desc": "制度检索 RAG / GraphRAG 图谱推理", "color": "#FBBC04"}, {"id": 4, "name": "risk-intel", "zh": "风险智能评分", "desc": "SoD/数据密级/敏感度动态评分", "color": "#EA4335"}, {"id": 5, "name": "approval-orchestrator", "zh": "审批 DAG 编排", "desc": "动态审批链路编排", "color": "#883AE0"}, {"id": 6, "name": "execution-agent", "zh": "权限执行", "desc": "执行 + JIT + 幂等 + 回滚", "color": "#00897B"}, {"id": 7, "name": "audit-verifier", "zh": "审计核验", "desc": "审计证据包 + SHA-256 哈希链", "color": "#3949AB"}, {"id": 8, "name": "governance-learner", "zh": "治理学习", "desc": "模式挖掘 + 基线优化建议", "color": "#2E7D32"}], "kpi": {"employees": 10, "roles": 6, "permissions": 29, "sod_rules": 6, "insights": 21, "baselines": 18, "generated": "2026-08-10 14:43"}, "event_lib": [{"type": "PERMISSION_REQUEST", "agent": "事件感知", "level": "https://界面看到信息", "tpl": "员工 %s 发起权限申请，意图已解析"}, {"type": "RISK_ASSESS", "agent": "风险评分", "level": "告警", "tpl": "检测到 %s 的敏感权限申请，启动多维风险评分"}, {"type": "SOD_BLOCK", "agent": "SoD阻断", "level": "阻断", "tpl": "SOD-01 硬性职责分离！%s 的申请被直接阻断"}, {"type": "APPROVAL", "agent": "审批编排", "level": "信息", "tpl": "审批 DAG 已编排 MULTI_APPROVAL，SLA 72h"}, {"type": "JIT_GRANT", "agent": "执行/JIT", "level": "信息", "tpl": "%s 获得 JIT 临时授权，到期自动回收"}, {"type": "AUDIT_PASS", "agent": "审计核验", "level": "成功", "tpl": "审计证据包生成，SHA-256 哈希链验证通过"}, {"type": "LEARN", "agent": "治理学习", "level": "成功", "tpl": "治理学习引擎挖掘到新洞察并更新基线"}, {"type": "REVOKE", "agent": "权限回收", "level": "信息", "tpl": "%s 的 %s 权限已回收（最小权限）"}], "names": ["张三", "李四", "王五", "赵六", "钱七", "孙八"], "perms": ["PAY_WRITE", "REPO_READ", "LEDGER_WRITE", "CI_READ", "SALARY_READ", "APPROVE_PAYMENT"]};
+const $=s=>document.querySelector(s), $$=s=>document.querySelectorAll(s);
+let evCount=0, paused=false, burst=false, timer;
+
+/* 时钟 */
+function tick(){const n=new Date();$('#clock').textContent=n.toLocaleTimeString('zh-CN',{hour12:false});
+  $('#cdate').textContent=n.toLocaleDateString('zh-CN',{year:'numeric',month:'long',day:'numeric',weekday:'long'});}
+tick();setInterval(tick,1000);
+
+/* KPI */
+const k=D.kpi;
+$('#kpis').innerHTML=`<div class="kpi"><span class="kl">员工</span><span class="kn b">${k.employees}</span></div>
+<div class="kpi"><span class="kl">角色</span><span class="kn g">${k.roles}</span></div>
+<div class="kpi"><span class="kl">权限</span><span class="kn y">${k.permissions}</span></div>
+<div class="kpi"><span class="kl">SoD规则</span><span class="kn r">${k.sod_rules}</span></div>
+<div class="kpi"><span class="kl">治理洞察</span><span class="kn b">${k.insights}</span></div>
+<div class="kpi"><span class="kl">基线建议</span><span class="kn g">${k.baselines}</span></div>
+<div style="text-align:center;font-size:10px;color:var(--muted);margin-top:5px">数据生成于 ${k.generated}</div>`;
+
+/* Agents */
+const agents=D.agents.map((a,i)=>({...a,count:Math.floor(Math.random()*8+i*3)}));
+$('#agents').innerHTML=agents.map(a=>`<div class="ag" data-id="${a.id}" id="ag-${a.id}">
+ <div class="ah"><div class="anum" style="background:${a.color}">${a.id}</div>
+ <div><div class="aname">${a.name}</div><div class="azh">${a.zh}</div></div></div>
+ <div class="stat"><span>事件处理</span><span class="cnt" id="cnt-${a.id}">${a.count}</span></div>
+ <div class="stat"><span>最近活跃</span><span id="last-${a.id}">-</span></div></div>`).join('');
+
+/* 事件模拟器 */
+const LVL={info:['info','信息'],warn:['warn','告警'],error:['error','阻断'],success:['success','成功']};
+function emit(){
+  if(paused)return;
+  const lib=D.event_lib, ev=lib[Math.floor(Math.random()*lib.length)];
+  const name=D.names[Math.floor(Math.random()*D.names.length)];
+  const perm=D.perms[Math.floor(Math.random()*D.perms.length)];
+  const n=new Date(), ts=n.toLocaleTimeString('zh-CN',{hour12:false});
+  let text=ev.tpl.replace('%s',name);
+  if(ev.tpl.indexOf('%s')!==-1 && ev.tpl.indexOf('%s')===ev.tpl.lastIndexOf('%s')) text=text.replace('%s',perm);
+  const node=document.createElement('div');node.className='ev '+ev.level;
+  node.innerHTML=`<span class="time">${ts}</span><span class="badge">${LVL[ev.level][1]}</span><span class="tag">${ev.agent}</span><span class="txt">${text}</span>`;
+  const list=$('#evlist'); list.prepend(node);
+  while(list.children.length>120)list.lastChild.remove();
+  evCount++;$('#evcnt').textContent=evCount+' 条';
+  // 更新 agent 计数
+  const ag=agents.find(x=>x.name===ev.agent); if(ag){ag.count++;const c=$('#cnt-'+ag.id);if(c)c.textContent=ag.count;
+    $('#last-'+ag.id).textContent=ts;const el=$('#ag-'+ag.id);el.classList.add('hot');setTimeout(()=>el.classList.remove('hot'),700);}
+}
+timer=setInterval(emit,900);
+
+$('#pauseBtn').onclick=()=>{paused=!paused;$('#pauseBtn').textContent=paused?'▶ 恢复实时流':'⏸ 暂停实时流';};
+$('#burstBtn').onclick=()=>{burst=true;for(let i=0;i<10;i++)setTimeout(emit,i*60);setTimeout(()=>burst=false,800);};
+$('#clearBtn').onclick=()=>{$('#evlist').innerHTML='';evCount=0;$('#evcnt').textContent='0 条';};
+
+/* 初始补几条 */
+for(let i=0;i<8;i++)setTimeout(emit,i*80);
+</script>
+</body>
+</html>

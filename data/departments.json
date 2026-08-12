@@ -1,0 +1,75 @@
+{
+  "description": "PermiNexus 部门/组织架构 — 5 个一级部门 + 资源Owner/安全Owner/审批者映射",
+  "generated_by": "execution-agent (task-permi-001)",
+  "generated_at": "2026-08-06T15:30:00Z",
+  "departments": [
+    {
+      "id": "RND",
+      "name": "研发部",
+      "name_en": "Research & Development",
+      "resource_owner": "EMP-003",
+      "resource_owner_name": "王五",
+      "security_owner": "EMP-006",
+      "security_owner_name": "赵六",
+      "approvers": ["EMP-003"],
+      "sub_groups": [
+        {"id": "RND-A", "name": "研发A组", "lead": "EMP-003"},
+        {"id": "RND-B", "name": "研发B组", "lead": "EMP-003"}
+      ]
+    },
+    {
+      "id": "FIN",
+      "name": "财务部",
+      "name_en": "Finance",
+      "resource_owner": "EMP-010",
+      "resource_owner_name": "吴十",
+      "security_owner": "EMP-006",
+      "security_owner_name": "赵六",
+      "approvers": ["EMP-010"],
+      "sub_groups": [
+        {"id": "FIN-GENERAL", "name": "财务通用组", "lead": "EMP-010"},
+        {"id": "FIN-PAY", "name": "财务支付组", "lead": "EMP-010"}
+      ]
+    },
+    {
+      "id": "SEC",
+      "name": "安全部",
+      "name_en": "Security",
+      "resource_owner": "EMP-006",
+      "resource_owner_name": "赵六",
+      "security_owner": "EMP-006",
+      "security_owner_name": "赵六",
+      "approvers": ["EMP-006"],
+      "sub_groups": [
+        {"id": "SEC-OPS", "name": "安全运营组", "lead": "EMP-006"}
+      ]
+    },
+    {
+      "id": "HR",
+      "name": "人事部",
+      "name_en": "Human Resources",
+      "resource_owner": "EMP-006",
+      "resource_owner_name": "赵六",
+      "security_owner": "EMP-006",
+      "security_owner_name": "赵六",
+      "approvers": ["EMP-006"],
+      "sub_groups": [
+        {"id": "HR-GENERAL", "name": "人事通用组", "lead": "EMP-006"},
+        {"id": "HR-SALARY", "name": "薪酬组", "lead": "EMP-006"}
+      ]
+    },
+    {
+      "id": "BI",
+      "name": "数据分析部",
+      "name_en": "Business Intelligence",
+      "resource_owner": "EMP-009",
+      "resource_owner_name": "周九",
+      "security_owner": "EMP-006",
+      "security_owner_name": "赵六",
+      "approvers": ["EMP-006"],
+      "sub_groups": [
+        {"id": "BI-REPORT", "name": "BI报表组", "lead": "EMP-009"}
+      ]
+    }
+  ]
+}

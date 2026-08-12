@@ -1,0 +1,267 @@
+{
+  "trace_id": "TRACE-PERMINEXUS-0BF32CDE2AEE",
+  "request_id": "REQ-DEMO-C-001",
+  "generated_at": "2026-08-07T10:47:27.991554+00:00",
+  "verification": {
+    "status": "PASS",
+    "checks": [
+      {
+        "check": "审批路径完整性",
+        "result": "ok",
+        "detail": "审批链路完整: 王五 → 赵六"
+      },
+      {
+        "check": "审批 SLA",
+        "result": "ok",
+        "detail": "SLA 已设定: 48h"
+      },
+      {
+        "check": "高危确认方式",
+        "result": "ok",
+        "detail": "确认方式: 需要 TOTP + JIT"
+      },
+      {
+        "check": "快照一致性",
+        "result": "ok",
+        "detail": "before→after 快照与变更记录一致"
+      },
+      {
+        "check": "授权一致性",
+        "result": "ok",
+        "detail": "执行结果与差集完全一致 (授予 3 项, 回收 2 项)"
+      },
+      {
+        "check": "JIT 临时授权",
+        "result": "ok",
+        "detail": "JIT 已启用，过期时间: 2026-08-13T10:00:00Z"
+      },
+      {
+        "check": "TOTP 双重认证",
+        "result": "ok",
+        "detail": "TOTP 验证通过"
+      }
+    ]
+  },
+  "evidence": {
+    "event": {
+      "data": {
+        "request_id": "REQ-DEMO-C-001",
+        "event_type": "TRANSFER",
+        "target": "张三 (EMP-001)",
+        "action": "转岗: DEV_ROLE → PAY_CORE_ROLE",
+        "resource": "RND-A → 支付核心组",
+        "timestamp": "2026-08-06T10:00:00Z"
+      },
+      "hash": "sha256:fd5d6e0f2a95a0918abf856d217f476aeede34650416e081316a64c5ed7fa820"
+    },
+    "risk": {
+      "data": {
+        "request_id": "REQ-DEMO-C-001",
+        "score": 75,
+        "risk_level": "L3",
+        "risk_label": "高风险",
+        "decision_type": "parallel",
+        "is_blocked": false,
+        "sod_conflicts": [],
+        "reasons": [
+          {
+            "factor": "转岗跨部门",
+            "score": 30,
+            "reason": "RND→FIN 跨部门转岗"
+          },
+          {
+            "factor": "权限敏感度",
+            "score": 25,
+            "reason": "授予 PAY_WRITE/LEDGER_WRITE/PROD_ADMIN 三项高危权限"
+          },
+          {
+            "factor": "角色变更幅度",
+            "score": 20,
+            "reason": "研发→支付核心，权限集合完全变更"
+          }
+        ]
+      },
+      "hash": "sha256:1564a22b48d5d54e71c292413493f07659d17d54bf1f78ccaa8c39a55cc1eba8"
+    },
+    "approval": {
+      "data": {
+        "request_id": "REQ-DEMO-C-001",
+        "approval_type": "PARALLEL",
+        "nodes": [
+          {
+            "id": "node-1",
+            "approver": "EMP-003",
+            "approver_name": "王五",
+            "role": "资源Owner (RND)",
+            "required": true,
+            "sla_hours": 48,
+            "confirmation": ""
+          },
+          {
+            "id": "node-2",
+            "approver": "EMP-006",
+            "approver_name": "赵六",
+            "role": "安全Owner",
+            "required": true,
+            "sla_hours": 48,
+            "confirmation": "TOTP"
+          }
+        ],
+        "edges": [],
+        "sla": "48h",
+        "escalation": "如果 48h 超时，升级至安全Owner上级 / SOC",
+        "confirmation": "需要 TOTP + JIT",
+        "is_blocked": false,
+        "block_reason": "",
+        "summary": "张三从研发A组转岗至支付核心组，回收 REPO_READ/CI_READ，授予 PAY_WRITE/LEDGER_WRITE/PROD_ADMIN，7天JIT过渡期。"
+      },
+      "hash": "sha256:1801efa98bebba027428b11cd44431ec3b0e3140404173b2d8b79f9ed72a132c"
+    },
+    "execution": {
+      "data": {
+        "request_id": "REQ-DEMO-C-001",
+        "execution_id": "EXEC-DEMO-C-001",
+        "status": "SUCCESS",
+        "changes": [
+          {
+            "permission": "PAY_WRITE",
+            "action": "GRANT",
+            "subject": "EMP-001",
+            "result": "ok",
+            "detail": "授予支付核心权限"
+          },
+          {
+            "permission": "LEDGER_WRITE",
+            "action": "GRANT",
+            "subject": "EMP-001",
+            "result": "ok",
+            "detail": "授予账本写入权限"
+          },
+          {
+            "permission": "PROD_ADMIN",
+            "action": "GRANT",
+            "subject": "EMP-001",
+            "result": "ok",
+            "detail": "授予生产管理权限"
+          },
+          {
+            "permission": "REPO_READ",
+            "action": "REVOKE",
+            "subject": "EMP-001",
+            "result": "ok",
+            "detail": "回收研发仓库读取权限"
+          },
+          {
+            "permission": "CI_READ",
+            "action": "REVOKE",
+            "subject": "EMP-001",
+            "result": "ok",
+            "detail": "回收 CI 读取权限"
+          }
+        ],
+        "totp_verified": true,
+        "jit": {
+          "enabled": true,
+          "expires_at": "2026-08-13T10:00:00Z",
+          "grants": [
+            "PAY_WRITE",
+            "LEDGER_WRITE",
+            "PROD_ADMIN"
+          ]
+        },
+        "rollback_available": true,
+        "error": null,
+        "timestamp": "2026-08-06T10:01:00Z"
+      },
+      "hash": "sha256:b2fa05fb8d47f6b0f56de728a54eb59695214734be0da698ac438f14d5a030cf"
+    },
+    "snapshot": {
+      "data": {
+        "request_id": "REQ-DEMO-C-001",
+        "before": [
+          "REPO_READ",
+          "CI_READ"
+        ],
+        "after": [
+          "PAY_WRITE",
+          "LEDGER_WRITE",
+          "PROD_ADMIN"
+        ]
+      },
+      "hash": "sha256:c926b4be0a49aeeee9ad79ca65685f1a08d187c9ef9912d062f1ee74ae554382"
+    },
+    "chain": {
+      "blocks": [
+        {
+          "name": "event_context",
+          "type": "event",
+          "hash": "sha256:fd5d6e0f2a95a0918abf856d217f476aeede34650416e081316a64c5ed7fa820"
+        },
+        {
+          "name": "risk_assessment",
+          "type": "risk",
+          "hash": "sha256:1564a22b48d5d54e71c292413493f07659d17d54bf1f78ccaa8c39a55cc1eba8"
+        },
+        {
+          "name": "approval_dag",
+          "type": "approval",
+          "hash": "sha256:1801efa98bebba027428b11cd44431ec3b0e3140404173b2d8b79f9ed72a132c"
+        },
+        {
+          "name": "execution_result",
+          "type": "execution",
+          "hash": "sha256:b2fa05fb8d47f6b0f56de728a54eb59695214734be0da698ac438f14d5a030cf"
+        },
+        {
+          "name": "permission_snapshot",
+          "type": "snapshot",
+          "hash": "sha256:c926b4be0a49aeeee9ad79ca65685f1a08d187c9ef9912d062f1ee74ae554382"
+        },
+        {
+          "name": "expected_delta",
+          "type": "delta",
+          "hash": "sha256:d24ac5b6ee9c2675e4b736d14f84e27cc27e8ccd9e14b3d5298e7c19a810d70c"
+        }
+      ],
+      "chain_root": "sha256:d24ac5b6ee9c2675e4b736d14f84e27cc27e8ccd9e14b3d5298e7c19a810d70c",
+      "block_count": 6
+    },
+    "delta": {
+      "data": {
+        "changes": [
+          {
+            "permission": "PAY_WRITE",
+            "action": "GRANT",
+            "reason": "PAY_CORE_ROLE 基线权限"
+          },
+          {
+            "permission": "LEDGER_WRITE",
+            "action": "GRANT",
+            "reason": "PAY_CORE_ROLE 基线权限"
+          },
+          {
+            "permission": "PROD_ADMIN",
+            "action": "GRANT",
+            "reason": "PAY_CORE_ROLE 基线权限"
+          },
+          {
+            "permission": "REPO_READ",
+            "action": "REVOKE",
+            "reason": "DEV_ROLE 权限回收"
+          },
+          {
+            "permission": "CI_READ",
+            "action": "REVOKE",
+            "reason": "DEV_ROLE 权限回收"
+          }
+        ]
+      },
+      "hash": ""
+    }
+  },
+  "report": "# PermiNexus 审计报告\n\n**TraceID**: `TRACE-PERMINEXUS-0BF32CDE2AEE`\n**Request ID**: `REQ-DEMO-C-001`\n**生成时间**: 2026-08-07 10:47:27 UTC\n**核验结论**: `PASS`\n**哈希链完整性**: ✅ 完整\n\n## 1. 事件上下文（感知）\n\n| 字段 | 值 |\n|------|-----|\n| 事件类型 | TRANSFER |\n| 目标主体 | 张三 (EMP-001) |\n| 操作 | 转岗: DEV_ROLE → PAY_CORE_ROLE |\n| 资源 | RND-A → 支付核心组 |\n\n## 2. 风险评估（判定）\n\n| 字段 | 值 |\n|------|-----|\n| 风险评分 | 75/100 |\n| 风险等级 | L3 (高风险) |\n| 决策类型 | parallel |\n| 是否阻断 | 否 |\n\n### 风险因子\n- 转岗跨部门：30 分 (RND→FIN 跨部门转岗)\n- 权限敏感度：25 分 (授予 PAY_WRITE/LEDGER_WRITE/PROD_ADMIN 三项高危权限)\n- 角色变更幅度：20 分 (研发→支付核心，权限集合完全变更)\n\n## 3. 审批路径（审批）\n\n| 字段 | 值 |\n|------|-----|\n| 审批类型 | PARALLEL |\n| SLA | 48h |\n| 确认方式 | 需要 TOTP + JIT |\n| 升级策略 | 如果 48h 超时，升级至安全Owner上级 / SOC |\n| 是否阻断 | 否 |\n| 摘要 | 张三从研发A组转岗至支付核心组，回收 REPO_READ/CI_READ，授予 PAY_WRITE/LEDGER_WRITE/PROD_ADMIN，7天JIT过渡期。 |\n\n### 审批节点\n- **王五** (资源Owner (RND)) ✅ 必须\n- **赵六** (安全Owner) ✅ 必须 [TOTP]\n\n## 4. 执行结果（执行）\n\n| 字段 | 值 |\n|------|-----|\n| 执行状态 | ✅ SUCCESS |\n| 执行 ID | EXEC-DEMO-C-001 |\n| TOTP 验证 | ✅ 通过 |\n| 回滚可用 | 是 |\n| JIT 授权 | 已启用, 过期: 2026-08-13T10:00:00Z |\n\n### 变更明细\n\n| # | 操作 | 权限 | 主体 | 结果 | 详情 |\n|---|------|------|------|------|------|\n| 1 | 授予 | PAY_WRITE | EMP-001 | ✅ ok | 授予支付核心权限 |\n| 2 | 授予 | LEDGER_WRITE | EMP-001 | ✅ ok | 授予账本写入权限 |\n| 3 | 授予 | PROD_ADMIN | EMP-001 | ✅ ok | 授予生产管理权限 |\n| 4 | 回收 | REPO_READ | EMP-001 | ✅ ok | 回收研发仓库读取权限 |\n| 5 | 回收 | CI_READ | EMP-001 | ✅ ok | 回收 CI 读取权限 |\n\n## 5. 权限快照（核验）\n\n**变更前权限**: REPO_READ, CI_READ\n**变更后权限**: PAY_WRITE, LEDGER_WRITE, PROD_ADMIN\n\n## 6. 核验结论\n\n**综合结论**: `PASS`\n\n- ✅ **审批路径完整性**: 审批链路完整: 王五 → 赵六\n- ✅ **审批 SLA**: SLA 已设定: 48h\n- ✅ **高危确认方式**: 确认方式: 需要 TOTP + JIT\n- ✅ **快照一致性**: before→after 快照与变更记录一致\n- ✅ **授权一致性**: 执行结果与差集完全一致 (授予 3 项, 回收 2 项)\n- ✅ **JIT 临时授权**: JIT 已启用，过期时间: 2026-08-13T10:00:00Z\n- ✅ **TOTP 双重认证**: TOTP 验证通过\n\n## 7. 证据哈希链\n\n**链根哈希**: `sha256:d24ac5b6ee9c2675e4b736d14f84e27cc27e8ccd9e14b3d5298e7c19a810d70c`\n**证据块数**: 6\n**链完整性**: ✅ 验证通过\n\n- **event_context** (event): `sha256:fd5d6e0f2a95a0918abf856d217f476aeede34650416e081316a64c5ed7fa820`\n- **risk_assessment** (risk): `sha256:1564a22b48d5d54e71c292413493f07659d17d54bf1f78ccaa8c39a55cc1eba8`\n- **approval_dag** (approval): `sha256:1801efa98bebba027428b11cd44431ec3b0e3140404173b2d8b79f9ed72a132c`\n- **execution_result** (execution): `sha256:b2fa05fb8d47f6b0f56de728a54eb59695214734be0da698ac438f14d5a030cf`\n- **permission_snapshot** (snapshot): `sha256:c926b4be0a49aeeee9ad79ca65685f1a08d187c9ef9912d062f1ee74ae554382`\n- **expected_delta** (delta): `sha256:d24ac5b6ee9c2675e4b736d14f84e27cc27e8ccd9e14b3d5298e7c19a810d70c`\n\n---\n*本报告由 PermiNexus Audit Verifier 自动生成，TraceID: `TRACE-PERMINEXUS-0BF32CDE2AEE`*",
+  "tamper_check": {
+    "chain_valid": true,
+    "mismatches": []
+  }
+}

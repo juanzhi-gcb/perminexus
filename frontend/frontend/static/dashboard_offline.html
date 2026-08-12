@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PermiNexus 2.0 — 自主治理中枢 Dashboard（离线版）</title>
+<style>
+:root{--bg:#0f1420;--panel:#1a2130;--panel2:#232c3d;--border:#2e3a4f;--blue:#4285F4;--green:#34A853;--yellow:#FBBC04;--red:#EA4335;--purple:#883AE0;--teal:#00897B;--text:#e8eaed;--muted:#9aa4b0}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Segoe UI','Microsoft YaHei',sans-serif;background:var(--bg);color:var(--text);min-height:100vh}
+.wrap{max-width:1280px;margin:0 auto;padding:20px}
+header{display:flex;justify-content:space-between;align-items:center;padding:14px 20px;background:linear-gradient(135deg,#121826,#1b2440);border:1px solid var(--border);border-radius:14px;margin-bottom:16px}
+header h1{font-size:22px;font-weight:700}header h1 span{color:var(--blue)}
+header .sub{color:var(--muted);font-size:13px;margin-top:3px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:16px}
+.kpi{background:var(--panel);border:1px solid var(--border);border-radius:12px;padding:14px;text-align:center}
+.kpi .num{font-size:26px;font-weight:800}.kpi .lbl{color:var(--muted);font-size:12px;margin-top:3px}
+.kpi.blue .num{color:var(--blue)}.kpi.green .num{color:var(--green)}.kpi.yellow .num{color:var(--yellow)}.kpi.red .num{color:var(--red)}.kpi.purple .num{color:var(--purple)}.kpi.teal .num{color:var(--teal)}
+.panel{background:var(--panel);border:1px solid var(--border);border-radius:14px;padding:18px;margin-bottom:16px}
+.panel h2{font-size:17px;margin-bottom:12px;display:flex;align-items:center;gap:8px}.panel h2 .dot{width:9px;height:9px;border-radius:50%;display:inline-block}
+.agents{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.agent{background:var(--panel2);border:1px solid var(--border);border-radius:12px;padding:13px;text-align:center}
+.agent .tag{width:46px;height:46px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:18px;color:#fff;margin:0 auto 8px}
+.agent .name{font-weight:700;font-size:14px}.agent .zh{color:var(--muted);font-size:12px;margin-top:2px}.agent .desc{color:var(--muted);font-size:11px;margin-top:6px}
+.tabs{display:flex;gap:8px;margin-bottom:14px}
+.tab{padding:8px 16px;background:var(--panel2);border:1px solid var(--border);border-radius:8px;cursor:pointer;font-size:14px;color:var(--muted)}
+.tab.active{background:var(--blue);color:#fff;border-color:var(--blue)}
+.tabpage{display:none}.tabpage.active{display:block}
+.step{border-left:3px solid var(--blue);padding:10px 14px;margin-bottom:10px;background:var(--panel2);border-radius:0 8px 8px 0}
+.step .step-h{display:flex;justify-content:space-between;font-weight:700;font-size:14px;color:var(--blue)}
+.step .step-h .agent{color:var(--muted);font-size:12px;font-weight:400}
+.step .body{margin-top:5px;font-size:13px;word-break:break-word}
+.factor{margin-bottom:8px}.factor .row{display:flex;justify-content:space-between;font-size:13px;margin-bottom:3px}
+.bar{height:8px;background:var(--border);border-radius:4px;overflow:hidden}.bar div{height:100%;border-radius:4px}
+.badge{display:inline-block;padding:3px 10px;border-radius:20px;font-size:12px;font-weight:700}
+.badge.pass{background:rgba(52,168,83,.2);color:var(--green)}.badge.block{background:rgba(234,67,53,.2);color:var(--red)}
+.badge.warn{background:rgba(251,188,4,.2);color:var(--yellow)}.badge.info{background:rgba(66,133,244,.2);color:var(--blue)}
+.checklist{margin-top:8px}.check{display:flex;align-items:baseline;gap:8px;padding:5px 0;font-size:13px;border-bottom:1px dashed var(--border)}
+.check .ok{color:var(--green);font-weight:800}.check .no{color:var(--red);font-weight:800}
+.snap{display:flex;gap:14px;margin-top:8px}.snap .box{flex:1;background:var(--panel2);border:1px solid var(--border);border-radius:8px;padding:10px}
+.snap .box h4{font-size:12px;color:var(--muted);margin-bottom:6px}
+.tag-chip{display:inline-block;background:var(--border);border-radius:4px;padding:2px 7px;font-size:11px;margin:2px}
+.mono{font-family:'Consolas',monospace;font-size:11px;color:var(--muted);white-space:pre-wrap}
+footer{text-align:center;color:var(--muted);font-size:12px;padding:16px}
+.notice{background:rgba(251,188,4,.12);border:1px solid var(--yellow);color:var(--yellow);border-radius:10px;padding:10px 14px;font-size:13px;margin-bottom:16px}
+@media(max-width:900px){.agents{grid-template-columns:repeat(2,1fr)}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div><h1><span>PermiNexus</span> 2.0 — 企业级 Agentic IGA 自主治理中枢</h1>
+      <div class="sub">感知 → 理解 → 判定 → 审批 → 执行 → 审计 → 学习 · 8 智能体闭环</div></div>
+    <div class="badge info" id="gentime"></div>
+  </header>
+  <div class="notice">📌 离线版 Dashboard — 已内联真实运行数据，双击此文件用浏览器打开即可查看，无需联网/网关。</div>
+  <div class="kpis" id="kpis"></div>
+  <div class="panel"><h2><span class="dot" style="background:var(--blue)"></span>8 智能体治理架构</h2><div class="agents" id="agents"></div></div>
+  <div class="panel"><h2><span class="dot" style="background:var(--purple)"></span>端到端治理演示</h2>
+    <div class="tabs"><div class="tab active" data-tab="b">Demo B · SoD 冲突阻断</div><div class="tab" data-tab="c">Demo C · 转岗权限回收</div></div>
+    <div class="tabpage active" id="page-b"></div><div class="tabpage" id="page-c"></div>
+  </div>
+  <footer>PermiNexus 2.0 · 8 Agent IGA 自主治理 · 真实可运行</footer>
+</div>
+<script>
+const D = {"agents": [{"id": 1, "name": "event-intent", "zh": "事件与意图感知", "desc": "解析治理事件为结构化意图", "color": "#4285F4"}, {"id": 2, "name": "identity-twin", "zh": "身份孪生上下文", "desc": "身份上下文构建与权限差集", "color": "#34A853"}, {"id": 3, "name": "policy-brain", "zh": "制度策略大脑", "desc": "制度检索 RAG / GraphRAG 图谱推理", "color": "#FBBC04"}, {"id": 4, "name": "risk-intel", "zh": "风险智能评分", "desc": "SoD/数据密级/敏感度动态评分", "color": "#EA4335"}, {"id": 5, "name": "approval-orchestrator", "zh": "审批 DAG 编排", "desc": "动态审批链路编排", "color": "#883AE0"}, {"id": 6, "name": "execution-agent", "zh": "权限执行", "desc": "执行 + JIT + 幂等 + 回滚", "color": "#00897B"}, {"id": 7, "name": "audit-verifier", "zh": "审计核验", "desc": "审计证据包 + SHA-256 哈希链", "color": "#3949AB"}, {"id": 8, "name": "governance-learner", "zh": "治理学习", "desc": "模式挖掘 + 基线优化建议", "color": "#2E7D32"}], "kpi": {"data_scale": {"employees": 10, "roles": 6, "permissions": 29, "sod_rules": 6}, "governance_learning": {"insights": 21, "baseline_updates": 18, "sod_risks": 2}, "audit_learning": {"signals": 2, "insights": 8, "baseline_updates": 3, "assertions": "5/5"}, "generated_at": "2026-08-10 13:49:25 UTC"}, "demoB": {"event": {"type": "PERMISSION_REQUEST", "subject": "刘工", "resource": ["APPROVE_PAYMENT", "付款审批"], "request_id": "req-PERMISSION_REQUEST-20260810134925-2926d6bc"}, "policy": {"approved": true, "decision": "直属负责人或资源Owner单点审批", "risk": "中", "references": [{"type": "policy_docs.md", "id": "岗位-角色-权限基线", "content": "FIN_ROLE: 基线权限=['FINANCE_READ', 'INVOICE_CREATE'], 数据等级=L3"}, {"type": "policy_docs.md", "id": "MEDIUM_RISK_SINGLE_APPROVAL", "content": "风险评分 55：直属负责人或资源Owner单点审批"}, {"type": "policy_docs.md", "id": "数据等级 L3", "content": "敏感：数据Owner审批 + 季度认证"}, {"type": "policy_knowledge_base.md", "id": "治理领域 7: Data Classification and Access Control for Highly Sensitive Financial Information", "content": "GraphRAG 社区报告 #7"}]}, "risk": {"score": 100, "level": "L4", "label": "关键风险", "decision": "直接阻断 — SoD 硬性禁配，需安全委员会特批+CISO审批。", "is_blocked": true, "factors": [{"factor": "SoD冲突（硬性禁配）", "score": 40, "reason": "命中 1 条硬性职责分离规则: SOD-01 (modify_supplier_bank_account vs approve_payment)"}, {"factor": "数据密级", "score": 30, "reason": "目标权限 'APPROVE_PAYMENT' 数据密级为 L4（高敏感），计 30 分。"}, {"factor": "权限敏感度", "score": 20, "reason": "目标权限 'APPROVE_PAYMENT' 敏感度标记为 高危，计 20 分。"}, {"factor": "权限集中度", "score": 5, "reason": "已有 3 项权限，权限集中度较高，计 5 分。"}, {"factor": "角色风险基线", "score": 5, "reason": "角色 'FIN_ROLE' 属于敏感岗位，基线风险 5 分。"}], "sod_conflicts": [{"pair": ["modify_supplier_bank_account", "approve_payment"], "rule": "SOD-01", "name": "供应商银行账户修改 vs 付款操作", "description": "持有「修改供应商银行账户」权限的用户不得同时拥有「发起付款」「审批付款」「付款写入」或「付款读取」权限，防止恶意篡改收款账户后操作付款流程。", "severity": "HARD_BLOCK", "action": "直接阻断；需安全委员会特批并经企业 CISO 审批后方可例外授予。"}]}, "approval": {"type": "MULTI_APPROVAL_BLOCK", "sla": "72h", "confirmation": "需要 TOTP + JIT（已阻断：需安全委员会特批 + CISO 审批）", "block_reason": "SoD 硬性禁配冲突: SOD-01。需安全委员会特批并经企业 CISO 审批后方可例外授予。", "ascii": "================================================================\n  审批 DAG: req-PERMISSION_REQUEST-20260810134925-2926d6bc\n  风险: L4 (关键风险) | 评分: 100/100\n  类型: MULTI_APPROVAL_BLOCK | SLA: 72h | 确认: 需要 TOTP + JIT（已阻断：需安全委员会特批 + CISO 审批）\n  🚫 阻断原因: SoD 硬性禁配冲突: SOD-01。需安全委员会特批并经企业 CISO 审批后方可例外授予。\n================================================================\n  ▶ [start]  — 开始\n  🚫 [blocked] 系统 — 系统阻断\n  🚫 [end]  — 结束（已阻断）\n----------------------------------------------------------------\n  审批路径:\n    start → blocked\n    blocked → end\n================================================================\n  升级路径: 如果 72h 超时，立即升级至 CISO 并抄送安全委员会"}, "audit": {"trace_id": "TRACE-PERMINEXUS-198F4E79041D", "status": "PASS", "checks": [{"check": "审批路径完整性", "result": "ok", "detail": "审批链路完整: start → 系统 → end"}, {"check": "审批阻断检查", "result": "ok", "detail": "已正确阻断: SoD 硬性禁配冲突: SOD-01。需安全委员会特批并经企业 CISO 审批后方可例外授予。"}, {"check": "审批 SLA", "result": "ok", "detail": "SLA 已设定: 72h"}, {"check": "高危确认方式", "result": "ok", "detail": "确认方式: 需要 TOTP + JIT（已阻断：需安全委员会特批 + CISO 审批）"}, {"check": "快照一致性", "result": "ok", "detail": "before→after 快照与变更记录一致"}], "tamper": {"chain_valid": true, "mismatches": []}, "evidence": ["event", "risk", "approval", "execution", "snapshot", "chain", "delta"]}}, "demoC": {"event": {"type": "TRANSFER", "subject": "张三", "request_id": "req-TRANSFER-20260810134925-67627f43"}, "identity": {"adds": ["LEDGER_WRITE", "PAY_WRITE", "PROD_ADMIN"], "rems": ["CI_READ", "REPO_READ"], "delta": 5}, "risk": {"score": 65, "level": "L3", "label": "高风险"}, "approval": {"type": "PARALLEL", "sla": "48h"}, "execution": {"status": "SUCCESS", "jit": {"enabled": true, "grants": [{"permission": "LEDGER_WRITE", "subject": "EMP-001", "expires_at": "2026-08-17T13:49:25.250773Z"}, {"permission": "PAY_WRITE", "subject": "EMP-001", "expires_at": "2026-08-17T13:49:25.250780Z"}, {"permission": "PROD_ADMIN", "subject": "EMP-001", "expires_at": "2026-08-17T13:49:25.250783Z"}]}, "before": ["CI_READ", "REPO_READ"], "after": ["LEDGER_WRITE", "PAY_WRITE", "PROD_ADMIN"]}, "audit": {"trace_id": "TRACE-PERMINEXUS-863757059E20", "status": "PASS", "checks": [{"check": "审批路径完整性", "result": "ok", "detail": "审批链路完整: start → 王财务 → 赵安全 → join → end"}, {"check": "审批 SLA", "result": "ok", "detail": "SLA 已设定: 48h"}, {"check": "高危确认方式", "result": "ok", "detail": "确认方式: 需要 JIT（临时授权最长 7 天）"}, {"check": "快照一致性", "result": "ok", "detail": "before→after 快照与变更记录一致"}, {"check": "执行状态", "result": "ok", "detail": "执行成功完成"}], "tamper": {"chain_valid": true, "mismatches": []}}}};
+document.getElementById('gentime').textContent = '数据生成于 ' + D.kpi.generated_at;
+// KPI
+const K = D.kpi;
+const kpis = [
+  {n:K.data_scale.employees,l:'员工',c:'blue'},{n:K.data_scale.roles,l:'角色',c:'green'},
+  {n:K.data_scale.permissions,l:'权限',c:'yellow'},{n:K.data_scale.sod_rules,l:'SoD 规则',c:'red'},
+  {n:K.governance_learning.insights,l:'治理洞察',c:'purple'},{n:K.governance_learning.baseline_updates?K.governance_learning.baseline_updates:18,l:'基线建议',c:'teal'},
+];
+document.getElementById('kpis').innerHTML = kpis.map(k=>`<div class="kpi ${k.c}"><div class="num">${k.n}</div><div class="lbl">${k.l}</div></div>`).join('');
+// Agents
+document.getElementById('agents').innerHTML = D.agents.map(a=>`<div class="agent"><div class="tag" style="background:${a.color}">${a.id}</div><div class="name">${a.name}</div><div class="zh">${a.zh}</div><div class="desc">${a.desc}</div></div>`).join('');
+// Demo B
+function renderB(d){
+  const factors=(d.risk.factors||[]).map(f=>{const pct=Math.min(f.score/40*100,100);return `<div class="factor"><div class="row"><span>${f.factor}</span><span>+${f.score} 分</span></div><div class="bar"><div style="width:${pct}%;background:${f.score>=30?'#EA4335':f.score>=15?'#FBBC04':'#4285F4'}"></div></div></div>`}).join('');
+  const checks=(d.audit.checks||[]).map(c=>`<div class="check"><span class="${c.result==='ok'?'ok':'no'}">${c.result==='ok'?'✓':'✗'}</span>${c.check}: ${c.detail||''}</div>`).join('');
+  const sod=(d.risk.sod_conflicts||[]).map(s=>`<span class="badge block">${s.rule} ${s.severity}</span>`).join(' ');
+  return `
+  <div class="step"><div class="step-h"><span>① 事件感知</span><span class="agent">event-intent</span></div><div class="body">${d.event.type} · 申请人 <b>${d.event.subject}</b> · 申请: ${(d.event.resource||[]).join(', ')}</div></div>
+  <div class="step"><div class="step-h"><span>② 制度合规判定</span><span class="agent">policy-brain</span></div><div class="body">制度基线判定: ${d.policy.decision}（风险: ${d.policy.risk}）<br>${(d.policy.references||[]).map(r=>`<div style="color:var(--muted);font-size:12px">📖 [${r.type}] ${r.id}: ${r.content}</div>`).join('')}</div></div>
+  <div class="step" style="border-color:var(--red)"><div class="step-h"><span>③ 风险评分 + SoD 检测</span><span class="agent">risk-intel</span></div><div class="body"><span class="badge block">${d.risk.score} 分 · ${d.risk.label}</span> ${sod} <span style="color:var(--red);font-weight:700">决策: ${d.risk.decision}</span><br>${factors}</div></div>
+  <div class="step" style="border-color:var(--purple)"><div class="step-h"><span>④ 审批 DAG 编排</span><span class="agent">approval-orchestrator</span></div><div class="body"><span class="badge info">${d.approval.type}</span> <b>SLA ${d.approval.sla}</b> · 确认: ${d.approval.confirmation}<div class="mono">${d.approval.ascii||''}</div></div></div>
+  <div class="step" style="border-color:var(--green)"><div class="step-h"><span>⑤ 审计证据包 + 核验</span><span class="agent">audit-verifier</span></div><div class="body"><span class="badge pass">${d.audit.status}</span> TraceID: <b>${d.audit.trace_id}</b><div class="checklist">${checks}</div><div style="font-size:12px;color:var(--green);margin-top:6px">🔒 防篡改哈希链 chain_valid = ${d.audit.tamper.chain_valid}</div></div></div>`;
+}
+function renderC(d){
+  const checks=(d.audit.checks||[]).map(c=>`<div class="check"><span class="${c.result==='ok'?'ok':'no'}">${c.result==='ok'?'✓':'✗'}</span>${c.check}: ${c.detail||''}</div>`).join('');
+  return `
+  <div class="step"><div class="step-h"><span>① 事件感知</span><span class="agent">event-intent</span></div><div class="body">${d.event.type} · 转岗主体 <b>${d.event.subject}</b> · DEV_ROLE → PAY_CORE_ROLE</div></div>
+  <div class="step"><div class="step-h"><span>② 身份差集计算</span><span class="agent">identity-twin</span></div><div class="body">${d.identity.delta} 项变更<br><span class="badge pass">新增 ${d.identity.adds.length} 项</span> ${d.identity.adds.map(p=>`<span class="tag-chip">${p}</span>`).join('')} <span class="badge warn" style="margin-left:8px">回收 ${d.identity.rems.length} 项</span> ${d.identity.rems.map(p=>`<span class="tag-chip">${p}</span>`).join('')}</div></div>
+  <div class="step"><div class="step-h"><span>③ 权限变更风险评估</span><span class="agent">risk-intel</span></div><div class="body"><span class="badge warn">${d.risk.score} 分 · ${d.risk.label}</span> 资源Owner + 安全Owner 并行审批</div></div>
+  <div class="step" style="border-color:var(--purple)"><div class="step-h"><span>④ 审批 DAG 编排</span><span class="agent">approval-orchestrator</span></div><div class="body"><span class="badge info">${d.approval.type}</span> SLA ${d.approval.sla} · JIT 临时授权</div></div>
+  <div class="step" style="border-color:var(--teal)"><div class="step-h"><span>⑤ 权限执行 + JIT</span><span class="agent">execution-agent</span></div><div class="body"><span class="badge pass">${d.execution.status}</span> ${(d.execution.jit.grants||[]).map(g=>`${g.permission} 至 ${(g.expires_at||'').slice(0,10)}`).join(' · ')}<div class="snap"><div class="box"><h4>执行前</h4>${(d.execution.before||[]).map(p=>`<span class="tag-chip">${p}</span>`).join('')}</div><div class="box"><h4>执行后</h4>${(d.execution.after||[]).map(p=>`<span class="tag-chip">${p}</span>`).join('')}</div></div></div></div>
+  <div class="step" style="border-color:var(--green)"><div class="step-h"><span>⑥ 审计证据包 + 核验</span><span class="agent">audit-verifier</span></div><div class="body"><span class="badge pass">${d.audit.status}</span> TraceID: <b>${d.audit.trace_id}</b><div class="checklist">${checks}</div></div></div>`;
+}
+document.getElementById('page-b').innerHTML = renderB(D.demoB);
+document.getElementById('page-c').innerHTML = renderC(D.demoC);
+// tabs
+document.querySelectorAll('.tab').forEach(t=>t.onclick=()=>{document.querySelectorAll('.tab').forEach(x=>x.classList.remove('active'));t.classList.add('active');document.querySelectorAll('.tabpage').forEach(x=>x.classList.remove('active'));document.getElementById('page-'+t.dataset.tab).classList.add('active');});
+</script>
+</body>
+</html>

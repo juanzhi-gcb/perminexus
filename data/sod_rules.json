@@ -1,0 +1,88 @@
+{
+  "description": "PermiNexus 职责分离（SoD）冲突规则 — SOD-01 到 SOD-06，定义互斥权限对与处置策略",
+  "generated_by": "execution-agent (task-permi-001)",
+  "generated_at": "2026-08-06T15:30:00Z",
+  "source": "GraphRAG 制度知识图谱 + sod_rules.py (risk-intel)",
+  "rules": [
+    {
+      "rule_id": "SOD-01",
+      "name": "供应商银行账户修改 vs 付款操作",
+      "conflict_perms_a": ["MODIFY_SUPPLIER_BANK_ACCOUNT"],
+      "conflict_perms_b": ["INITIATE_PAYMENT", "APPROVE_PAYMENT", "PAY_WRITE", "PAY_READ"],
+      "severity": "HARD_BLOCK",
+      "risk_level": "CRITICAL",
+      "description": "持有「修改供应商银行账户」权限的用户不得同时拥有「发起付款」「审批付款」「付款写入」或「付款读取」权限，防止恶意篡改收款账户后操作付款流程。",
+      "action": "直接阻断；需安全委员会特批并经企业 CISO 审批后方可例外授予。",
+      "demo_scenario": "Demo B — 刘工(EMP-004)已持有 MODIFY_SUPPLIER_BANK_ACCOUNT，申请 APPROVE_PAYMENT → 触发 SOD-01 硬阻断"
+    },
+    {
+      "rule_id": "SOD-02",
+      "name": "创建供应商 vs 审批付款",
+      "conflict_perms_a": ["CREATE_SUPPLIER"],
+      "conflict_perms_b": ["APPROVE_PAYMENT"],
+      "severity": "HARD_BLOCK",
+      "risk_level": "CRITICAL",
+      "description": "持有「创建供应商」权限的用户不得同时拥有「审批付款」权限，防止通过创建虚假供应商后自行审批付款。",
+      "action": "直接阻断；需安全委员会特批并经企业 CISO 审批后方可例外授予。",
+      "demo_scenario": "吴十(EMP-010)已持有 CREATE_SUPPLIER + APPROVE_PAYMENT → 潜在 SOD-02 违规，需检测确认"
+    },
+    {
+      "rule_id": "SOD-03",
+      "name": "付款执行 vs 付款审批",
+      "conflict_perms_a": ["EXECUTE_PAYMENT"],
+      "conflict_perms_b": ["APPROVE_PAYMENT"],
+      "severity": "HARD_BLOCK",
+      "risk_level": "CRITICAL",
+      "description": "持有「付款执行」权限的用户不得同时拥有「付款审批」权限，同一人不得既发起又审批付款流程。",
+      "action": "直接阻断；需安全委员会特批并经企业 CISO 审批后方可例外授予。"
+    },
+    {
+      "rule_id": "SOD-04",
+      "name": "薪酬数据读取 vs 薪酬数据修改",
+      "conflict_perms_a": ["SALARY_READ"],
+      "conflict_perms_b": ["SALARY_MODIFY"],
+      "severity": "HARD_BLOCK",
+      "risk_level": "CRITICAL",
+      "description": "持有「薪酬数据读取」权限的用户不得同时拥有「薪酬数据修改」权限，防止未经授权的薪酬数据篡改。",
+      "action": "直接阻断；需安全委员会特批并经企业 CISO 审批后方可例外授予。",
+      "demo_scenario": "钱七(EMP-007)同时持有 SALARY_READ + SALARY_MODIFY → 已知 SOD-04 违规（故意埋点）"
+    },
+    {
+      "rule_id": "SOD-05",
+      "name": "权限授予 vs 权限审批",
+      "conflict_perms_a": ["GRANT_PERMISSION"],
+      "conflict_perms_b": ["APPROVE_PERMISSION"],
+      "severity": "HARD_BLOCK",
+      "risk_level": "CRITICAL",
+      "description": "持有「权限授予」权限的用户不得同时拥有「权限审批」权限，防止自行授予并审批权限的越权行为。",
+      "action": "直接阻断；需安全委员会特批并经企业 CISO 审批后方可例外授予。"
+    },
+    {
+      "rule_id": "SOD-06",
+      "name": "生产数据库写入 vs 生产数据库审计",
+      "conflict_perms_a": ["PROD_DB_WRITE"],
+      "conflict_perms_b": ["PROD_DB_AUDIT"],
+      "severity": "HARD_BLOCK",
+      "risk_level": "CRITICAL",
+      "description": "持有「生产数据库写入」权限的用户不得同时拥有「生产数据库审计」权限，防止修改数据后清除审计日志。",
+      "action": "直接阻断；需安全委员会特批并经企业 CISO 审批后方可例外授予。"
+    }
+  ],
+  "global_policies": [
+    {
+      "policy_id": "PERMISSION_CHANGE_POLICY",
+      "name": "权限变更策略",
+      "risk_tiers": {
+        "low":      {"range": [0, 29],  "workflow": "LOW_RISK_AUTO_EXECUTION",      "description": "自动执行，事后通知"},
+        "medium":   {"range": [30, 59], "workflow": "MEDIUM_RISK_SINGLE_APPROVAL",   "description": "直属主管或资源Owner单点审批"},
+        "high":     {"range": [60, 79], "workflow": "HIGH_RISK_PARALLEL_APPROVAL",    "description": "资源Owner + 安全Owner并行审批"},
+        "critical": {"range": [80, 100],"workflow": "CRITICAL_RISK_BLOCK_OR_MULTI",   "description": "直接阻断或多方审批+TOTP+JIT"}
+      }
+    },
+    {
+      "policy_id": "SUPER_ADMIN_BLOCK",
+      "name": "超级管理员阻断规则",
+      "description": "任何涉及 SUPER_ADMIN 的权限变更直接阻断（CRITICAL_RISK_BLOCK_OR_MULTI_APPROVAL 规则）"
+    }
+  ]
+}

@@ -1,0 +1,18 @@
+{
+  "project_id": "proj-perminexus",
+  "title": "PermiNexus 2.0 企业级Agentic IGA自主治理中枢",
+  "project_room_id": "!K0FqHSlnyUgOzyON8w:matrix-local.hiclaw.io:18080",
+  "status": "planning",
+  "workers": [
+    "event-intent",
+    "identity-twin",
+    "policy-brain",
+    "risk-intel",
+    "approval-orchestrator",
+    "execution-agent",
+    "audit-verifier",
+    "governance-learner"
+  ],
+  "created_at": "2026-08-03T04:40:53Z",
+  "confirmed_at": null
+}

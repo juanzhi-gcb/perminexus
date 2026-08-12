@@ -1,0 +1,266 @@
+{
+  "report_id": "ALR-20260808-041430",
+  "generated_by": "audit-verifier + governance-learner (task-permi-012)",
+  "generated_at": "2026-08-08T04:14:30Z",
+  "title": "PermiNexus 审计-治理学习闭环报告",
+  "summary": {
+    "total_signals": 2,
+    "total_insights": 8,
+    "sod_confirmations": 1,
+    "transfer_patterns": 1,
+    "risk_patterns": 4,
+    "jit_verifications": 2,
+    "learner_insights": 0,
+    "baseline_updates": 3,
+    "closure_assertions_passed": 5,
+    "closure_assertions_total": 5
+  },
+  "signals": [
+    {
+      "trace_id": "TRACE-PERMINEXUS-35A7F8AA582A",
+      "request_id": "REQ-DEMO-B-001",
+      "source": "Demo B",
+      "signal_type": "HIGH_RISK_BLOCK",
+      "target_subject": "刘工 (EMP-004)",
+      "risk_score": 95,
+      "risk_level": "L4",
+      "is_blocked": true,
+      "approval_type": "MULTI_APPROVAL_BLOCK",
+      "sla": "72h",
+      "jit_enabled": true,
+      "verification_status": "PASS",
+      "chain_valid": true
+    },
+    {
+      "trace_id": "TRACE-PERMINEXUS-0BF32CDE2AEE",
+      "request_id": "REQ-DEMO-C-001",
+      "source": "Demo C",
+      "signal_type": "PERMISSION_CHANGE",
+      "target_subject": "张三 (EMP-001)",
+      "risk_score": 75,
+      "risk_level": "L3",
+      "is_blocked": false,
+      "approval_type": "PARALLEL",
+      "sla": "48h",
+      "jit_enabled": true,
+      "verification_status": "PASS",
+      "chain_valid": true
+    }
+  ],
+  "insights": [
+    {
+      "type": "SOD_CONFIRMATION",
+      "source": "Demo B",
+      "trace_id": "TRACE-PERMINEXUS-35A7F8AA582A",
+      "request_id": "REQ-DEMO-B-001",
+      "sod_rule_id": "SOD-01",
+      "sod_rule_name": "供应商银行账户修改 vs 付款操作",
+      "severity": "HARD_BLOCK",
+      "risk_score": 95,
+      "risk_level": "L4",
+      "block_reason": "",
+      "approval_required": "MULTI_APPROVAL_BLOCK",
+      "approval_nodes": [
+        "安全委员会",
+        "企业 CISO"
+      ],
+      "significance": "高",
+      "finding": "审计证据包 Demo B（TraceID: TRACE-PERMINEXUS-35A7F8AA582A）确认：刘工 (EMP-004) 触发 SOD-01「供应商银行账户修改 vs 付款操作」冲突，风险评分 95/100（L4），审批类型 MULTI_APPROVAL_BLOCK，SLA 72h。",
+      "suggestion": "建议将「供应商银行账户修改 vs 付款操作」纳入高危基线强化规则库，该规则在审计闭环中得到验证，应保持 HARD_BLOCK + 多方审批策略。",
+      "policy_action": "REINFORCE_HARD_BLOCK"
+    },
+    {
+      "type": "GOOD_PRACTICE",
+      "source": "Demo C",
+      "trace_id": "TRACE-PERMINEXUS-0BF32CDE2AEE",
+      "request_id": "REQ-DEMO-C-001",
+      "target_subject": "张三 (EMP-001)",
+      "event_type": "TRANSFER",
+      "risk_score": 75,
+      "risk_level": "L3",
+      "total_changes": 5,
+      "grants": [
+        "PAY_WRITE",
+        "LEDGER_WRITE",
+        "PROD_ADMIN"
+      ],
+      "revokes": [
+        "REPO_READ",
+        "CI_READ"
+      ],
+      "jit_enabled": true,
+      "jit_expires_at": "2026-08-13T10:00:00Z",
+      "totp_verified": true,
+      "sla": "48h",
+      "approval_nodes": [
+        "王五",
+        "赵六"
+      ],
+      "verification_status": "PASS",
+      "significance": "高",
+      "finding": "审计证据包 Demo C（TraceID: TRACE-PERMINEXUS-0BF32CDE2AEE）记录：张三 (EMP-001) 转岗变更，授予 3 项（PAY_WRITE, LEDGER_WRITE, PROD_ADMIN），回收 2 项（REPO_READ, CI_READ），JIT 临时授权 已启用，TOTP 已验证，审批 SLA 48h，JIT 2026-08-13T10:00:00Z 到期自动回收",
+      "suggestion": "建议将「转岗 → 自动拆分 REVOKE_OLD + GRANT_NEW + JIT 过渡期」纳入标准操作基线（Standard Operating Baseline），作为 PermiNexus 的默认转岗处理流程推广到所有部门。",
+      "policy_action": "PROMOTE_STANDARD_BASELINE"
+    },
+    {
+      "type": "RISK_DISTRIBUTION",
+      "source": "ALL",
+      "total_signals": 2,
+      "high_risk_count": 2,
+      "high_risk_ratio": "2/2",
+      "risk_levels": {
+        "L4": 1,
+        "L3": 1
+      },
+      "significance": "高",
+      "finding": "本轮审计覆盖 2 个治理事件，其中 2 个（2/2）为 L3/L4 高危事件。",
+      "suggestion": "建议持续监控高危事件趋势，若 L3/L4 占比持续上升，应考虑收紧权限申请策略或增加自动阻断规则的覆盖范围。",
+      "policy_action": "MONITOR_ENHANCE"
+    },
+    {
+      "type": "SLA_PATTERN",
+      "source": "ALL",
+      "sla": "72h",
+      "count": 1,
+      "affected_requests": [
+        "REQ-DEMO-B-001"
+      ],
+      "significance": "中",
+      "finding": "SLA 为 72h 的审批流程共 1 个请求，涉及 ['REQ-DEMO-B-001']。",
+      "suggestion": "建议对 72h SLA 的审批节点设置超时告警，防止审批阻塞导致治理流程中断。",
+      "policy_action": "SLA_MONITORING"
+    },
+    {
+      "type": "SLA_PATTERN",
+      "source": "ALL",
+      "sla": "48h",
+      "count": 1,
+      "affected_requests": [
+        "REQ-DEMO-C-001"
+      ],
+      "significance": "中",
+      "finding": "SLA 为 48h 的审批流程共 1 个请求，涉及 ['REQ-DEMO-C-001']。",
+      "suggestion": "建议对 48h SLA 的审批节点设置超时告警，防止审批阻塞导致治理流程中断。",
+      "policy_action": "SLA_MONITORING"
+    },
+    {
+      "type": "CONFIRMATION_PATTERN",
+      "source": "ALL",
+      "totp_jit_count": 2,
+      "total": 2,
+      "significance": "中",
+      "finding": "2/2 个审计事件要求 TOTP/JIT 双重确认，表明高危操作的双因素认证策略得到有效执行。",
+      "suggestion": "建议将 TOTP+JIT 强制要求写入策略文档，作为所有 L3/L4 风险操作的硬性确认条件。",
+      "policy_action": "CODIFY_TOTP_JIT"
+    },
+    {
+      "type": "JIT_VERIFICATION",
+      "source": "Demo B",
+      "trace_id": "TRACE-PERMINEXUS-35A7F8AA582A",
+      "request_id": "REQ-DEMO-B-001",
+      "target_subject": "刘工 (EMP-004)",
+      "jit_expires_at": "2026-08-13T09:00:00Z",
+      "jit_grants": [
+        "APPROVE_PAYMENT"
+      ],
+      "risk_level": "L4",
+      "totp_verified": true,
+      "significance": "高",
+      "finding": "审计证据包 Demo B（TraceID: TRACE-PERMINEXUS-35A7F8AA582A）确认：刘工 (EMP-004) 的 1 项权限（APPROVE_PAYMENT）已通过 JIT 临时授权，2026-08-13T09:00:00Z 到期自动回收。",
+      "suggestion": "JIT 临时授权机制在审计闭环中得到验证，建议将 JIT 设为所有 L3/L4 高风险授权操作的默认策略，确保权限的时效性和最小化。",
+      "policy_action": "STANDARDIZE_JIT"
+    },
+    {
+      "type": "JIT_VERIFICATION",
+      "source": "Demo C",
+      "trace_id": "TRACE-PERMINEXUS-0BF32CDE2AEE",
+      "request_id": "REQ-DEMO-C-001",
+      "target_subject": "张三 (EMP-001)",
+      "jit_expires_at": "2026-08-13T10:00:00Z",
+      "jit_grants": [
+        "PAY_WRITE",
+        "LEDGER_WRITE",
+        "PROD_ADMIN"
+      ],
+      "risk_level": "L3",
+      "totp_verified": true,
+      "significance": "高",
+      "finding": "审计证据包 Demo C（TraceID: TRACE-PERMINEXUS-0BF32CDE2AEE）确认：张三 (EMP-001) 的 3 项权限（PAY_WRITE, LEDGER_WRITE, PROD_ADMIN）已通过 JIT 临时授权，2026-08-13T10:00:00Z 到期自动回收。",
+      "suggestion": "JIT 临时授权机制在审计闭环中得到验证，建议将 JIT 设为所有 L3/L4 高风险授权操作的默认策略，确保权限的时效性和最小化。",
+      "policy_action": "STANDARDIZE_JIT"
+    }
+  ],
+  "baseline_updates": [
+    {
+      "source": "audit_loop",
+      "trigger": "SOD-01",
+      "action": "REINFORCE_HARD_BLOCK",
+      "reason": "审计闭环确认：SOD-01 在 Demo B 中触发 HARD_BLOCK（风险评分 95/100），建议保持 MULTI_APPROVAL_BLOCK 策略并纳入高风险基线规则库。",
+      "policy_routing": "HARD_BLOCK_BASELINE",
+      "trace_id": "TRACE-PERMINEXUS-35A7F8AA582A"
+    },
+    {
+      "source": "audit_loop",
+      "trigger": "TRANSFER_PERMISSION_CHANGE",
+      "action": "PROMOTE_STANDARD_BASELINE",
+      "reason": "审计闭环确认：Demo C 中 张三 (EMP-001) 转岗流程（授予 3 项 + 回收 2 项 + JIT 2026-08-13T10:00:00Z）验证通过，建议将此模式纳入 PermiNexus 标准转岗操作基线。",
+      "policy_routing": "TRANSFER_STANDARD_BASELINE",
+      "trace_id": "TRACE-PERMINEXUS-0BF32CDE2AEE"
+    },
+    {
+      "source": "audit_loop",
+      "trigger": "JIT_TEMPORARY_AUTH",
+      "action": "STANDARDIZE_JIT",
+      "reason": "审计闭环确认：Demo B 的 刘工 (EMP-004) 在 L4 风险操作中使用 JIT 临时授权（2026-08-13T09:00:00Z 到期），建议将 JIT 设为所有 L3/L4 授权操作的默认策略。",
+      "policy_routing": "JIT_MANDATORY_FOR_HIGH_RISK",
+      "trace_id": "TRACE-PERMINEXUS-35A7F8AA582A"
+    }
+  ],
+  "closure_assertions": [
+    {
+      "id": "AS-001",
+      "assertion": "Demo B 的 SOD-01 冲突已被审计证据包确认，并纳入高危基线强化规则",
+      "evidence": "发现 1 条 SOD-01 审计确认信号。SOD-01（供应商银行账户修改 vs 付款操作）在审计闭环中验证了其 HARD_BLOCK 严重性和 MULTI_APPROVAL_BLOCK 审批策略的正确性。",
+      "passed": true,
+      "action": "REINFORCE_SOD_01_BASELINE"
+    },
+    {
+      "id": "AS-002",
+      "assertion": "Demo C 的转岗 + JIT + 到期回收已被识别为良好实践，建议推广为标准流程",
+      "evidence": "发现 1 条良好实践确认信号。转岗场景中「自动拆分 REVOKE_OLD + GRANT_NEW + 7天 JIT 过渡期」模式在审计闭环中得到验证，执行成功且核验 PASS。",
+      "passed": true,
+      "action": "PROMOTE_TRANSFER_BASELINE"
+    },
+    {
+      "id": "AS-003",
+      "assertion": "JIT 临时授权机制已在审计闭环中得到验证，建议标准化推广",
+      "evidence": "发现 2 条 JIT 审计验证信号。JIT 授权确保了高危权限的时效性，所有 JIT 授权均设定了过期时间，审计证据包中的 TOTP 双重认证也已验证通过。",
+      "passed": true,
+      "action": "STANDARDIZE_JIT_POLICY"
+    },
+    {
+      "id": "AS-004",
+      "assertion": "所有审计证据包的哈希链完整性验证",
+      "evidence": "共 2 个审计包，全部哈希链完整性验证通过。",
+      "passed": true,
+      "action": "MAINTAIN_CHAIN_INTEGRITY"
+    },
+    {
+      "id": "AS-005",
+      "assertion": "审计发现→治理策略建议的因果链路成立（闭环）",
+      "evidence": "审计侧产出 1 条 SoD 确认 + 1 条转岗模式 + 2 条 JIT 验证 → 映射到基线强化/推广建议。闭环成立 ✅",
+      "passed": true,
+      "action": "CLOSURE_ESTABLISHED"
+    }
+  ],
+  "trace_id_mapping": {
+    "Demo B": {
+      "trace_id": "TRACE-PERMINEXUS-35A7F8AA582A",
+      "request_id": "REQ-DEMO-B-001"
+    },
+    "Demo C": {
+      "trace_id": "TRACE-PERMINEXUS-0BF32CDE2AEE",
+      "request_id": "REQ-DEMO-C-001"
+    }
+  }
+}

@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PermiNexus 2.0 — 实时治理监控大屏</title>
+<style>
+:root{--bg:#0a0e1a;--panel:#121a2b;--panel2:#1b2540;--border:#24314f;--blue:#4d8dff;--green:#34c77b;--yellow:#ffd166;--red:#ff5d5d;--purple:#a06bff;--teal:#2ec4b6;--text:#eaf0fb;--muted:#8b98b8}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Segoe UI','Microsoft YaHei',monospace;background:var(--bg);color:var(--text);overflow:hidden}
+.dash{display:flex;height:100vh}
+/* 左栏 */
+.side{width:280px;background:var(--panel);border-right:1px solid var(--border);display:flex;flex-direction:column;padding:16px;flex-shrink:0}
+.logo{font-size:20px;font-weight:800;margin-bottom:4px}.logo b{color:var(--blue)}
+.ver{font-size:11px;color:var(--muted);margin-bottom:16px}
+.clock{font-size:34px;font-weight:800;color:var(--text);font-family:'Consolas',monospace;margin-bottom:2px}
+.cdate{font-size:12px;color:var(--muted);margin-bottom:18px;font-family:'Segoe UI','Microsoft YaHei'}
+.conn{display:flex;align-items:center;gap:7px;font-size:12px;color:var(--muted);margin-bottom:16px}
+.conn .dot{width:9px;height:9px;border-radius:50%;background:var(--red);animation:blink 1s infinite}
+.conn.on .dot{background:var(--green);animation:none}
+@keyframes blink{50%{opacity:.3}}
+kpis{display:flex;flex-direction:column;gap:8px}
+.kpi{background:var(--panel2);border:1px solid var(--border);border-radius:10px;padding:10px 12px;display:flex;justify-content:space-between;align-items:center}
+.kpi .kl{font-size:12px;color:var(--muted)}.kpi .kn{font-size:20px;font-weight:800}
+.kpi .kn.b{color:var(--blue)}.kpi .kn.g{color:var(--green)}.kpi .kn.y{color:var(--yellow)}.kpi .kn.r{color:var(--red)}
+/* 右侧主区 */
+.main{flex:1;display:flex;flex-direction:column;padding:18px;overflow:hidden}
+.ttl{font-size:16px;font-weight:700;margin-bottom:14px}.ttl small{color:var(--muted);font-weight:400;font-size:12px}
+.agents{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:16px}
+.ag{background:var(--panel);border:1px solid var(--border);border-radius:12px;padding:12px;position:relative;overflow:hidden}
+.ag .ah{display:flex;align-items:center;gap:8px;margin-bottom:6px}
+.ag .anum{width:26px;height:26px;border-radius:7px;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:14px}
+.ag .aname{font-size:13px;font-weight:700}.ag .azh{font-size:11px;color:var(--muted)}
+.ag .stat{display:flex;justify-content:space-between;font-size:11px;color:var(--muted);margin-top:6px}
+.ag .cnt{font-size:16px;font-weight:800;color:var(--blue)}
+.ag.pulse{border-color:var(--green);box-shadow:0 0 12px rgba(52,199,123,.3)}
+.ag .mini-bar{height:3px;border-radius:2px;background:var(--border);position:absolute;bottom:0;left:0;right:0}
+.ag .mini-bar i{display:block;height:100%;width:20%;background:var(--blue);animation:flow 2.4s infinite linear}
+@keyframes flow{from{margin-left:0}to{margin-left:100%}}
+/* 事件流 */
+.evwrap{flex:1;background:var(--panel);border:1px solid var(--border);border-radius:14px;display:flex;flex-direction:column;overflow:hidden;min-height:0}
+.evhead{display:flex;justify-content:space-between;align-items:center;padding:12px 16px;border-bottom:1px solid var(--border);font-weight:700;font-size:14px}
+.evhead .lbl{display:flex;align-items:center;gap:7px}
+.evhead .cnt{font-size:12px;color:var(--muted);font-weight:400}
+.evlist{flex:1;overflow-y:auto;padding:10px 14px;display:flex;flex-direction:column-reverse;min-height:0}
+.ev{display:flex;gap:10px;padding:8px 10px;border-radius:8px;border-left:3px solid var(--muted);background:var(--panel2);margin-bottom:7px;animation:slidein .25s}
+@keyframes slidein{from{opacity:0;transform:translateY(10px)}to{opacity:1}}
+.ev .time{font-size:11px;color:var(--muted);white-space:nowrap}
+.ev .tag{font-size:10px;color:var(--muted);border:1px solid var(--border);border-radius:4px;padding:1px 5px;white-space:nowrap;height:fit-content}
+.ev .txt{font-size:12.5px;line-height:1.4;color:var(--text)}
+.ev.info{border-left-color:var(--blue)}.ev.warn{border-left-color:var(--yellow)}
+.ev.error{border-left-color:var(--red)}.ev.success{border-left-color:var(--green)}
+.ev .badge{font-size:10px;font-weight:700;padding:1px 6px;border-radius:4px;white-space:nowrap;height:fit-content}
+/* 底部控制 */
+.foot{display:flex;gap:10px;padding:12px 2px 0;align-items:center}
+.btn{background:var(--blue);color:#fff;border:none;border-radius:8px;padding:9px 18px;font-size:13px;font-weight:700;cursor:pointer;transition:.15s;font-family:'Segoe UI','Microsoft YaHei'}
+.btn:hover{filter:brightness(1.12)}.btn.green{background:var(--green)}
+.demo-result{flex:1;max-height:0;overflow:hidden;transition:max-height .3s;background:var(--panel2);border:1px solid var(--border);border-radius:10px;margin-top:10px;padding:0 14px}
+.demo-result.open{max-height:230px;padding:12px 14px;overflow-y:auto}
+.dr-line{font-size:12px;margin:3px 0;font-family:'Consolas',monospace}
+@media(max-width:1000px){.agents{grid-template-columns:repeat(2,1fr)}}
+</style>
+</head>
+<body>
+<div class="dash">
+  <div class="side">
+    <div class="logo">Permi<b>Nexus</b> 2.0</div>
+    <div class="ver">实时治理监控 · 8 智能体闭环</div>
+    <div class="clock" id="clock">--:--:--</div>
+    <div class="cdate" id="cdate"></div>
+    <div class="conn" id="connbox"><span>实时连接</span></div>
+    <div class="mini" id="streamstate" style="font-size:11px;color:var(--muted);margin-bottom:16px"></div>
+    <div id="kpis" class="kpis"></div>
+    <div style="flex:1"></div>
+  </div>
+  <div class="main">
+    <div class="ttl">8 智能体实时状态 <small>· 点击卡片可查看对应 Agent · 实时心跳</small></div>
+    <div class="agents" id="agents"></div>
+    <div class="evwrap">
+      <div class="evhead"><span class="lbl">🟢 实时治理事件流 <span class="cnt" id="evcnt">0 条</span></span>
+        <span style="font-size:11px;color:var(--muted)">SSE 实时推送 · 基于真实数据规则</span></div>
+      <div class="evlist" id="evlist"></div>
+    </div>
+    <div class="foot">
+      <button class="btn" id="runDemo">▶ 实时执行 Demo B + C（真实模块）</button>
+      <button class="btn green" id="clearE">清除事件</button>
+      <span style="font-size:11px;color:var(--muted)"></span>
+    </div>
+    <div class="demo-result" id="demoResult"></div>
+  </div>
+</div>
+<script>
+const $=s=>document.querySelector(s), $$=s=>document.querySelectorAll(s);
+let evCount=0, demoOpen=false;
+// basePath: 支持经网关前缀 /permi-live 访问（浏览器地址带前缀时自动检测）
+const BASE = location.pathname.replace(/\/live\.html$|^\/|\.html$/g,'').replace(/\/$/, '');
+const BP = (location.pathname.startsWith('/permi-live') || location.pathname.startsWith('/permi-dash')) ? (BASE|| '') : '';
+
+/* 时钟 */
+function tick(){ const n=new Date(); $('#clock').textContent=n.toLocaleTimeString('zh-CN',{hour12:false});
+ $('#cdate').textContent=n.toLocaleDateString('zh-CN',{year:'numeric',month:'long',day:'numeric',weekday:'long'}); }
+tick(); setInterval(tick,1000);
+
+/* 加载 KPI 与 Agent 状态 */
+async function loadKPIs(){
+  try{ const k=await (await fetch(BP+'/api/live/kpi')).json();
+   $('#kpis').innerHTML=`<div class="kpi"><span class="kl">员工</span><span class="kn b">${k.employees}</span></div>
+   <div class="kpi"><span class="kl">角色</span><span class="kn g">${k.roles}</span></div>
+   <div class="kpi"><span class="kl">权限</span><span class="kn y">${k.permissions}</span></div>
+   <div class="kpi"><span class="kl">SoD规则</span><span class="kn r">${k.sod_rules}</span></div>
+   <div class="kpi"><span class="kl">治理洞察</span><span class="kn b">${k.insights}</span></div>
+   <div class="kpi"><span class="kl">基线建议</span><span class="kn g">${k.baselines}</span></div>
+   <div style="text-align:center;font-size:10px;color:var(--muted);margin-top:4px">更新于 ${k.timestamp}</div>`; }catch(e){}
+  try{ const s=await (await fetch(BP+'/api/live/status')).json();
+   $('#agents').innerHTML=s.agents.map(a=>`<div class="ag" data-agent="${a.name}">
+     <div class="ah"><div class="anum" style="background:${a.color}">${a.id}</div><div><div class="aname">${a.name}</div><div class="azh">${a.zh}</div></div></div>
+     <div class="stat"><span>事件处理</span><span class="cnt">${a.count}</span></div>
+     <div class="stat"><span>最近活跃</span><span>${a.last||'-'}</span></div>
+     <div class="mini-bar"><i></i></div></div>`).join('');
+   $$('.ag').forEach(el=>el.onclick=()=>{ el.classList.toggle('pulse'); addEvent({type:el.dataset.agent.toUpperCase(),level:'info',text:`点击查看 Agent「${el.dataset.agent}」详情`,`agent`:el.dataset.agent}); }); }catch(e){}
+}
+loadKPIs(); setInterval(loadKPIs,6000);
+
+/* 事件渲染 */
+const LVL_BADGE={info:['info','信息'],warn:['warn','告警'],error:['error','阻断'],success:['success','成功']};
+function addEvent(ev, prepend){
+  const box=$('#evlist');
+  if(prepend!==undefined && !prepend){ box.prepend(renderEv(ev)); }
+  else { box.appendChild(renderEv(ev)); }
+  evCount++; $('#evcnt').textContent=evCount+' 条';
+  while(evCount>200){ box.firstChild && box.firstChild.remove(); evCount--; }
+}
+function renderEv(ev){
+  const lv=LVL_BADGE[ev.level]||['info','信息'];
+  const d=document.createElement('div');
+  d.className='ev '+lv[0];
+  d.innerHTML=`<span class="time">${ev.ts||''}</span><span class="badge">${lv[1]}</span><span class="tag">${ev.agent||''}</span><span class="txt">${ev.text||''}</span>`;
+  return d;
+}
+
+/* SSE 事件流 */
+$('#connbox').classList.add('on');
+let es;
+function connect(){
+  es=new EventSource(BP+'/api/live/events');
+  es.onopen=()=>{ $('#connbox').classList.add('on'); $('#streamstate').textContent='● 实时流已连接'; };
+  es.onmessage=(e)=>{ try{ const ev=JSON.parse(e.data); if(ev.type) addEvent(ev,true); }catch(err){} };
+  es.onerror=()=>{ $('#connbox').classList.remove('on'); $('#streamstate').textContent='○ 连接中断，重连中…'; };
+}
+connect();
+
+/* 初始补几条 */
+(async()=>{ try{ const r=await(await fetch(BP+'/api/live/recent')).json();
+  (r.events||[]).forEach(ev=>addEvent(ev)); }catch(e){} })();
+
+/* Demo 实时执行 */
+$('#runDemo').onclick=async function(){
+  const box=$('#demoResult'); box.classList.add('open');
+  box.innerHTML=`<div class="dr-line" style="color:var(--yellow)">▶ 正在实时执行真实 Demo（event→policy→risk→approval→execution→audit）...</div>`;
+  try{
+    const r=await(await fetch(BP+'/api/demo/run',{method:'POST'})).json();
+    if(r.error){ box.innerHTML=`<div class="dr-line" style="color:var(--red)">❌ ${r.error}</div>`; return; }
+    const b=r.demoB,c=r.demoC;
+    let h=`<div class="dr-line" style="color:var(--green)">✅ 执行完成 @ ${r.ts}（结果来自真实模块）</div>`;
+    h+=`<div class="dr-line">─────────────────────────────</div>`;
+    h+=`<div class="dr-line">【Demo B · SoD 阻断】</div>`;
+    h+=`<div class="dr-line">  事件: ${b.event.type} · ${b.event.subject} · 申请 ${(b.event.resource||[]).join(',')}</div>`;
+    h+=`<div class="dr-line">  风险: <span style="color:var(--red)">${b.risk.score}分 ${b.risk.label}</span> · 决策: ${b.risk.decision} · 阻断: ${b.risk.is_blocked}</div>`;
+    h+=`<div class="dr-line">  审批: ${b.approval.type} · SLA ${b.approval.sla}</div>`;
+    h+=`<div class="dr-line">  审计: <span style="color:var(--green)">${b.audit.status}</span> · TraceID ${b.audit.trace_id}</div>`;
+    h+=`<div class="dr-line">─────────────────────────────</div>`;
+    h+=`<div class="dr-line">【Demo C · 转岗回收】</div>`;
+    h+=`<div class="dr-line">  事件: ${c.event.type} · ${c.event.subject}</div>`;
+    h+=`<div class="dr-line">  差集: 新增 ${c.identity.adds.join(',')} · 回收 ${c.identity.rems.join(',')}</div>`;
+    h+=`<div class="dr-line">  执行: <span style="color:var(--green)">${c.execution.status}</span> · 审计 <span style="color:var(--green)">${c.audit.status}</span> · ${c.audit.trace_id}</div>`;
+    box.innerHTML=h;
+    // 把结果也作为事件推入流
+    addEvent({ts:r.ts,level:'success',agent:'demo',text:`Demo 实时执行完成：B=${b.audit.status} / C=${c.audit.status}`},true);
+  }catch(e){ box.innerHTML=`<div class="dr-line" style="color:var(--red)">❌ 执行异常: ${e}</div>`; }
+};
+$('#clearE').onclick=()=>{ $('#evlist').innerHTML=''; evCount=0; $('#evcnt').textContent='0 条'; };
+</script>
+</body>
+</html>
